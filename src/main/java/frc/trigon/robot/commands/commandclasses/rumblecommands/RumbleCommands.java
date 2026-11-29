@@ -1,6 +1,5 @@
 package frc.trigon.robot.commands.commandclasses.rumblecommands;
 
-import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj2.command.*;
 import frc.trigon.robot.commands.commandclasses.rumblecommands.rumbleconfigurations.RumbleChain;
@@ -19,13 +18,6 @@ public class RumbleCommands {
                 rumbleConfiguration.getRumbleCommand(),
                 new WaitUntilCommand(() -> !condition.getAsBoolean())
         ).repeatedly();
-    }
-
-    public static Command getRumbleWhenConditionIsMetCommand(RumbleConfiguration rumbleConfiguration, BooleanSupplier condition, double debounceTimeSeconds) {
-        final Debouncer debouncer = new Debouncer(debounceTimeSeconds);
-        final BooleanSupplier debouncedCondition = () -> debouncer.calculate(condition.getAsBoolean());
-
-        return getRumbleWhenConditionIsMetCommand(rumbleConfiguration, debouncedCondition);
     }
 
     public static Command getRumbleOncePerSecondCommand(Supplier<RumbleConfiguration> rumbleConfiguration) {
