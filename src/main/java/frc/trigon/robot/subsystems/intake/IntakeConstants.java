@@ -68,7 +68,7 @@ public class IntakeConstants {
             INTAKE_LENGTH_METERS = 0.369,
             INTAKE_MASS_KILOGRAMS = 3.2;
     static final Rotation2d
-            MINIMUM_ANGLE = Rotation2d.fromDegrees(0),
+            MINIMUM_ANGLE = Rotation2d.fromDegrees(2),
             MAXIMUM_ANGLE = Rotation2d.fromDegrees(155);
     private static final boolean SHOULD_ARM_SIMULATE_GRAVITY = true;
     private static final double INTAKE_MOTOR_MOMENT_OF_INERTIA = 0.003;
@@ -258,7 +258,7 @@ public class IntakeConstants {
         REST(0, MAXIMUM_ANGLE, 1),
         OPEN(0, MINIMUM_ANGLE, 1.2),
         CLOSE(0, MAXIMUM_ANGLE, 1),
-        POWERED_OPEN(6, MINIMUM_ANGLE, 1),
+        POWERED_OPEN(7, MINIMUM_ANGLE, 1),
         POWERED_CLOSE(4, MAXIMUM_ANGLE, 0.7),
         REVERSE_POWERED_OPEN(-3, MINIMUM_ANGLE, 1),
         ASSIST_OPEN(-2, MINIMUM_ANGLE, 1),

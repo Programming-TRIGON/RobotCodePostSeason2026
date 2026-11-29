@@ -7,6 +7,7 @@ package frc.trigon.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -61,7 +62,14 @@ public class RobotContainer {
         buildAutoChooser();
         configureBindings();
 
-//        configureSysIDBindings(INTAKE);
+//        Logger.recordOutput("Nigger/ROBOT_TO_BACK_LEFT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_BACK_LEFT_APRIL_TAG_CAMERA);
+//        Logger.recordOutput("Nigger/ROBOT_TO_BACK_RIGHT_RIGHT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_BACK_RIGHT_RIGHT_APRIL_TAG_CAMERA);
+//        Logger.recordOutput("Nigger/ROBOT_TO_SIDE_LEFT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_SIDE_LEFT_APRIL_TAG_CAMERA);
+//        Logger.recordOutput("Nigger/ROBOT_TO_SIDE_RIGHT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_SIDE_RIGHT_APRIL_TAG_CAMERA);
+//
+//        OperatorConstants.OPERATOR_CONTROLLER.f6().onTrue(new InstantCommand(() -> ROBOT_POSE_ESTIMATOR.resetPose(new Pose2d())));
+
+//        configureSysIDBindings(HOOD);
     }
 
     /**
