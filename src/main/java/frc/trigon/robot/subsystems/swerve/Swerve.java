@@ -69,7 +69,7 @@ public class Swerve extends MotorSubsystem {
 
         updatePoseEstimatorStates();
         RobotContainer.ROBOT_POSE_ESTIMATOR.periodic();
-        MatchTracker.logInfo();
+        MatchTracker.logMatchInfo();
         TrenchDetection.logTrenchBoundingBoxes();
     }
 
