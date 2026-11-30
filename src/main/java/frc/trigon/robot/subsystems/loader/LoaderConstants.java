@@ -75,12 +75,12 @@ public class LoaderConstants {
 
         config.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.024919 : 1;
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.024919 : 0.4;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
         config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0082118 : 0.27438;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.34824 : 0.2474;
-        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0080956 : 0.012686;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0082118 : 0.340859375;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.34824 : 0.12507;
+        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0080956 : 0.004933;
 
         config.MotionMagic.MotionMagicCruiseVelocity = RobotHardwareStats.isSimulation() ? 15 : Loader.metersToRotations(10);
         config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 60 : Loader.metersToRotations(15);
@@ -127,11 +127,11 @@ public class LoaderConstants {
     }
 
     public enum LoaderState {
-        LOAD_FOR_DELIVERY(7),
-        LOAD_FOR_SHOOTING(7),
+        LOAD_FOR_DELIVERY(9),
+        LOAD_FOR_SHOOTING(9),
         PRELOAD(1),
-        EJECT_FROM_INTAKE(-3),
-        EJECT_FROM_SHOOTER(3),
+        EJECT_FROM_INTAKE(-4),
+        EJECT_FROM_SHOOTER(4),
         REST(0);
 
         public final double targetVelocity;

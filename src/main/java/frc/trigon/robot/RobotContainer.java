@@ -70,7 +70,7 @@ public class RobotContainer {
 //
 //        OperatorConstants.OPERATOR_CONTROLLER.f6().onTrue(new InstantCommand(() -> ROBOT_POSE_ESTIMATOR.resetPose(new Pose2d())));
 
-//        configureSysIDBindings(HOOD);
+        configureSysIDBindings(LOADER);
     }
 
     /**
@@ -88,13 +88,13 @@ public class RobotContainer {
     }
 
     private void bindDefaultCommands() {
-        SWERVE.setDefaultCommand(GeneralCommands.getFieldRelativeDriveCommand());
-        HOOD.setDefaultCommand(HoodCommands.getRestCommand());
-        HOPPER.setDefaultCommand(FuelIntakeCommands.getHopperDefaultCommand());
-        INDEXER.setDefaultCommand(IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.REST));
-        INTAKE.setDefaultCommand(FuelIntakeCommands.getIntakeDefaultCommand());
-        LOADER.setDefaultCommand(LoaderCommands.getStopCommand());
-        SHOOTER.setDefaultCommand(ShooterCommands.getShooterDefaultCommand());
+//        SWERVE.setDefaultCommand(GeneralCommands.getFieldRelativeDriveCommand());
+//        HOOD.setDefaultCommand(HoodCommands.getRestCommand());
+//        HOPPER.setDefaultCommand(FuelIntakeCommands.getHopperDefaultCommand());
+//        INDEXER.setDefaultCommand(IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.REST));
+//        INTAKE.setDefaultCommand(FuelIntakeCommands.getIntakeDefaultCommand());
+//        LOADER.setDefaultCommand(LoaderCommands.getStopCommand());
+//        SHOOTER.setDefaultCommand(ShooterCommands.getShooterDefaultCommand());
     }
 
     private void bindControllerCommands() {
