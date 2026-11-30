@@ -16,7 +16,7 @@ public class CameraConstants {
     ),
             THRIFTIEST_CAM_APRIL_TAG_CAMERA_STANDARD_DEVIATIONS = new StandardDeviations(
                     0.03,
-                    0.005
+                    0.05
             );
 
 
@@ -28,9 +28,9 @@ public class CameraConstants {
                             0.41525
                     ),
                     new Rotation3d(
-                            Units.degreesToRadians(8.956),
+                            Units.degreesToRadians(-8.956),
                             Units.degreesToRadians(-30),
-                            Units.degreesToRadians(180 - 20)
+                            Units.degreesToRadians(180 + 20)
                     )
             ),
 
@@ -43,7 +43,7 @@ public class CameraConstants {
             new Rotation3d(
                     Units.degreesToRadians(8.956),
                     Units.degreesToRadians(-30),
-                    Units.degreesToRadians(180 + 20)
+                    Units.degreesToRadians(180 - 20)
             )
     ),
 
