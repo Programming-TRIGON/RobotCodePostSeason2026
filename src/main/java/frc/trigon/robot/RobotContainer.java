@@ -8,10 +8,9 @@ package frc.trigon.robot;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj2.command.*;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.trigon.lib.utilities.flippable.Flippable;
 import frc.trigon.robot.commands.CommandConstants;
@@ -38,6 +37,7 @@ import frc.trigon.robot.subsystems.loader.LoaderCommands;
 import frc.trigon.robot.subsystems.shooter.Shooter;
 import frc.trigon.robot.subsystems.shooter.ShooterCommands;
 import frc.trigon.robot.subsystems.swerve.Swerve;
+import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 import java.util.List;
@@ -63,14 +63,8 @@ public class RobotContainer {
         buildAutoChooser();
         configureBindings();
 
-//        Logger.recordOutput("Nigger/ROBOT_TO_BACK_LEFT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_BACK_LEFT_APRIL_TAG_CAMERA);
-//        Logger.recordOutput("Nigger/ROBOT_TO_BACK_RIGHT_RIGHT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_BACK_RIGHT_RIGHT_APRIL_TAG_CAMERA);
-//        Logger.recordOutput("Nigger/ROBOT_TO_SIDE_LEFT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_SIDE_LEFT_APRIL_TAG_CAMERA);
-//        Logger.recordOutput("Nigger/ROBOT_TO_SIDE_RIGHT_APRIL_TAG_CAMERA", CameraConstants.ROBOT_TO_SIDE_RIGHT_APRIL_TAG_CAMERA);
-//
-//        OperatorConstants.OPERATOR_CONTROLLER.f6().onTrue(new InstantCommand(() -> ROBOT_POSE_ESTIMATOR.resetPose(new Pose2d())));
 
-        configureSysIDBindings(LOADER);
+      //  configureSysIDBindings(LOADER);
     }
 
     /**
@@ -88,13 +82,13 @@ public class RobotContainer {
     }
 
     private void bindDefaultCommands() {
-//        SWERVE.setDefaultCommand(GeneralCommands.getFieldRelativeDriveCommand());
-//        HOOD.setDefaultCommand(HoodCommands.getRestCommand());
-//        HOPPER.setDefaultCommand(FuelIntakeCommands.getHopperDefaultCommand());
-//        INDEXER.setDefaultCommand(IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.REST));
-//        INTAKE.setDefaultCommand(FuelIntakeCommands.getIntakeDefaultCommand());
-//        LOADER.setDefaultCommand(LoaderCommands.getStopCommand());
-//        SHOOTER.setDefaultCommand(ShooterCommands.getShooterDefaultCommand());
+        SWERVE.setDefaultCommand(GeneralCommands.getFieldRelativeDriveCommand());
+        HOOD.setDefaultCommand(HoodCommands.getRestCommand());
+        HOPPER.setDefaultCommand(FuelIntakeCommands.getHopperDefaultCommand());
+        INDEXER.setDefaultCommand(IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.REST));
+        INTAKE.setDefaultCommand(FuelIntakeCommands.getIntakeDefaultCommand());
+        LOADER.setDefaultCommand(LoaderCommands.getStopCommand());
+        SHOOTER.setDefaultCommand(ShooterCommands.getShooterDefaultCommand());
     }
 
     private void bindControllerCommands() {

@@ -14,53 +14,56 @@ public class CameraConstants {
             0.016,
             0.01
     );
+
     public static final Transform3d
             ROBOT_TO_BACK_LEFT_APRIL_TAG_CAMERA = new Transform3d(
-            new Translation3d(
-                    0.356,
-                    0.246,
-                    0.416
-            ),
-            new Rotation3d(
-                    Units.degreesToRadians(8.956),
-                    Units.degreesToRadians(-30),
-                    Units.degreesToRadians(180 - 20)
-            )
-    ),
-            ROBOT_TO_BACK_RIGHT_RIGHT_APRIL_TAG_CAMERA = new Transform3d(
                     new Translation3d(
-                            0.356,
+                            -0.356,
                             -0.246,
-                            0.416
+                            0.41525
                     ),
                     new Rotation3d(
                             Units.degreesToRadians(8.956),
                             Units.degreesToRadians(-30),
-                            Units.degreesToRadians(180 + 20)
+                            Units.degreesToRadians(180 - 20)
                     )
             ),
+
+            ROBOT_TO_BACK_RIGHT_RIGHT_APRIL_TAG_CAMERA = new Transform3d(
+            new Translation3d(
+                    -0.356,
+                    0.246,
+                    0.41525
+            ),
+            new Rotation3d(
+                    Units.degreesToRadians(8.956),
+                    Units.degreesToRadians(-30),
+                    Units.degreesToRadians(180 + 20)
+            )
+    ),
+
             ROBOT_TO_SIDE_LEFT_APRIL_TAG_CAMERA = new Transform3d(
                     new Translation3d(
-                            0.319,
-                            -0.291,
-                            0.227
+                            -0.31892,
+                            -0.29224,
+                            0.22758
                     ),
                     new Rotation3d(
-                            0,
+                            Units.degreesToRadians(180),
                             Units.degreesToRadians(-30),
-                            Units.degreesToRadians(-70)
+                            Units.degreesToRadians(30)
                     )
             ),
             ROBOT_TO_SIDE_RIGHT_APRIL_TAG_CAMERA = new Transform3d(
                     new Translation3d(
-                            0.319,
-                            0.291,
-                            0.227
+                            -0.31892,
+                            0.29224,
+                            0.22758
                     ),
                     new Rotation3d(
-                            0,
+                            Units.degreesToRadians(180),
                             Units.degreesToRadians(-30),
-                            Units.degreesToRadians(70)
+                            Units.degreesToRadians(-30)
                     )
             );
 
