@@ -1,6 +1,7 @@
 package frc.trigon.robot.commands.commandfactories.autonomous;
 
 import com.pathplanner.lib.path.*;
+import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.*;
@@ -22,16 +23,27 @@ import java.util.Objects;
 
 
 public class GeneralAutonomousCommands {
-    public static boolean isDeliveryFirstAuto = true;
-
     public static Command getAutonomousScoreCommand() {
         return new ConditionalCommand(
-                ShootingCommands.getShootingCommand(),
-                new SequentialCommandGroup(
-                        SwerveCommands.getFollowPathCommand(() -> scoreOutSideOfAllianceZone()),
-                        ShootingCommands.getShootingCommand().withTimeout(AutonomousConstants.SCORING_TIMEOUT_SECONDS)
-                        ),
-                () -> FieldConstants.isRobotInAllianceZone()
+                getScoringCommand(AutonomousConstants.SHORT_SCORING_TIMEOUT_SECONDS).andThen(new InstantCommand(GeneralAutonomousCommands::setScoreToFalse)),
+                getScoringCommand(AutonomousConstants.NORMAL_SCORING_TIMEOUT_SECONDS),
+
+                () -> AutonomousConstants.IS_SCORE_FIRST_AUTO
+        );
+    }
+
+    private static Command getScoringCommand(double timeout) {
+        return new ConditionalCommand(
+                ShootingCommands.getShootingCommand().withTimeout(timeout),
+                getOutsideAllianceZoneScoringCommand(timeout),
+                FieldConstants::isRobotInAllianceZone
+        );
+    }
+
+    private static Command getOutsideAllianceZoneScoringCommand(double timeout) {
+        return new SequentialCommandGroup(
+                SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::scoreOutSideOfAllianceZone),
+                ShootingCommands.getShootingCommand().withTimeout(timeout)
         );
     }
 
@@ -41,35 +53,47 @@ public class GeneralAutonomousCommands {
 
     public static Command getAutonomousCollectFromNaturalZoneCommand() {
         return new ConditionalCommand(
-                new SequentialCommandGroup(
-                        getGoToFirstIntakePathCommand().deadlineFor(IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)),
-                        new ParallelCommandGroup(
-                                getFirstIntakePathCommand(),
-                                IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)
-                        ).withTimeout(AutonomousConstants.NORMAL_INTAKE_TIMEOUT),
-                        new InstantCommand(GeneralAutonomousCommands::setDeliveryToFalse)
-                ),
-
-                new SequentialCommandGroup(
-                        getGoToSecondIntakePathCommand().deadlineFor(IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)),
-                        new ParallelCommandGroup(
-                                getSecondIntakePathCommand(),
-                                IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)
-                        ).withTimeout(AutonomousConstants.NORMAL_INTAKE_TIMEOUT)
-                ),
-
-                () -> isDeliveryFirstAuto
+                getFirstCollectCommand(),
+                getSecondCollectCommand(),
+                () -> AutonomousConstants.IS_INTAKE_FIRST_AUTO
         );
     }
 
-    private static PathPlannerPath goToPose(Pose2d endWayPoint, PathConstraints pathConstraints, double endPathVelocity, double endHeading, Pose2d... waypoints) {
-        double headingAngle = Math.atan2(
-                endWayPoint.getY() - RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getY(),
-                endWayPoint.getX() - RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX()
-        );
+    private static Command getFirstCollectCommand() {
+        return getCollectCommand(
+                getGoToFirstIntakePathCommand(),
+                getFirstIntakePathCommand()
+        ).andThen(new InstantCommand(GeneralAutonomousCommands::setIntakeToFalse));
+    }
 
+    private static Command getSecondCollectCommand() {
+        return getCollectCommand(
+                getGoToSecondIntakePathCommand(),
+                getSecondIntakePathCommand()
+        );
+    }
+
+    private static Command getCollectCommand(Command goToCommand, Command intakePathCommand) {
+        return new SequentialCommandGroup(
+                goToCommand.deadlineFor(getPoweredIntakeCommand()),
+                new ParallelCommandGroup(
+                        intakePathCommand,
+                        getPoweredIntakeCommand()
+                ).withTimeout(AutonomousConstants.NORMAL_INTAKE_TIMEOUT)
+        );
+    }
+
+    private static Command getPoweredIntakeCommand() {
+        return IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN);
+    }
+
+    private static PathPlannerPath goToPose(Pose2d endWayPoint, PathConstraints pathConstraints, double endPathVelocity, double endHeading, List<RotationTarget> rotationTargets, Pose2d... waypoints) {
         waypoints = Arrays.stream(waypoints).filter(Objects::nonNull).toArray(Pose2d[]::new);
         Pose2d[] waypointList = new Pose2d[waypoints.length + 2];
+
+        Pose2d firstTarget = waypoints.length > 0 ? waypoints[0] : endWayPoint;
+
+        double headingAngle = headingAngle(firstTarget);
 
         waypointList[0] = new Pose2d(RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX(), RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getY(), Rotation2d.fromRadians(headingAngle));
         waypointList[waypointList.length - 1] = new Pose2d(endWayPoint.getX(), endWayPoint.getY(), Rotation2d.fromDegrees(endHeading));
@@ -77,8 +101,6 @@ public class GeneralAutonomousCommands {
         for (int i = 0; i < waypoints.length; i++) {
             waypointList[i + 1] = waypoints[i];
         }
-
-        List<RotationTarget> rotationTargets = waypoints.length == 2 ? List.of(new RotationTarget(1, Rotation2d.fromDegrees(180)), new RotationTarget(2, Rotation2d.fromDegrees(180))) : List.of();
 
         PathPlannerPath path = new PathPlannerPath(
                 PathPlannerPath.waypointsFromPoses(waypointList),
@@ -93,98 +115,87 @@ public class GeneralAutonomousCommands {
         );
 
         path.preventFlipping = true;
-
         Logger.recordOutput("Autonomous/currentGoToIntakePath", path.getPathPoses().toArray(new Pose2d[0]));
 
         return path;
     }
 
-    private static Command getFirstIntakePathCommand() {
-        Pose2d rightStartIntakePose = new Pose2d(AutonomousConstants.FIRST_STARTING_X_POSITION, AutonomousConstants.FIRST_STARTING_Y_POSITION, Rotation2d.fromDegrees(AutonomousConstants.FIRST_STARTING_HEADING_ANGLE));
-        Pose2d rightEndIntakePose = new Pose2d(AutonomousConstants.FIRST_END_X_POSITION, AutonomousConstants.FIRST_END_Y_POSITION, Rotation2d.fromDegrees(AutonomousConstants.FIRST_END_HEADING_ANGLE));
-        Pose2d leftStartIntakePose = FieldConstants.mirror(rightStartIntakePose, Rotation2d.fromDegrees(AutonomousConstants.LEFT_FIRST_STARTING_HEADING_ANGLE));
-        Pose2d leftEndIntakePose = FieldConstants.mirror(rightEndIntakePose, Rotation2d.fromDegrees(AutonomousConstants.LEFT_FIRST_END_HEADING_ANGLE));
+    private static PathPlannerPath getFirstIntakePath() {
+        PathPlannerPath path = FieldConstants.isRight() ?
+                goToPose(
+                        alliancePose(AutonomousConstants.FIRST_RIGHT_END_INTAKE_POSE),
+                        AutonomousConstants.INTAKE_CONSTRAINTS,
+                        AutonomousConstants.END_PATH_VELOCITY,
+                        Flippable.isRedAlliance() ? 0 : 180,
+                        AutonomousConstants.RIGHT_INTAKE_ROTATION_TARGETS,
+                        alliancePose(AutonomousConstants.FIRST_RIGHT_MIDDLE_POSE)
+                ) :
 
-        List<Waypoint> FIRST_INTAKE_WAYPOINTS = PathPlannerPath.waypointsFromPoses(
-                FieldConstants.isRight() ? leftStartIntakePose : rightStartIntakePose,
-                FieldConstants.isRight() ? leftEndIntakePose : rightEndIntakePose
-        );
-
-        PathPlannerPath path = new PathPlannerPath(
-                FIRST_INTAKE_WAYPOINTS,
-                AutonomousConstants.INTAKE_CONSTRAINTS,
-                null,
-                new GoalEndState(AutonomousConstants.END_PATH_VELOCITY, FieldConstants.isRight() ? leftEndIntakePose.getRotation() : rightEndIntakePose.getRotation())
-        );
+                goToPose(
+                        alliancePose(AutonomousConstants.FIRST_LEFT_END_INTAKE_POSE),
+                        AutonomousConstants.INTAKE_CONSTRAINTS,
+                        AutonomousConstants.END_PATH_VELOCITY,
+                        Flippable.isRedAlliance() ? 0 : 180,
+                        AutonomousConstants.LEFT_INTAKE_ROTATION_TARGETS,
+                        alliancePose(AutonomousConstants.FIRST_LEFT_MIDDLE_POSE)
+                );
 
         path.preventFlipping = true;
-
         Logger.recordOutput("Autonomous/firstIntakePath", path.getPathPoses().toArray(new Pose2d[0]));
 
-        return SwerveCommands.getFollowPathCommand(() -> path);
+        return path;
+    }
+
+    private static PathPlannerPath getSecondIntakePath() {
+        PathPlannerPath path = FieldConstants.isRight() ?
+                goToPose(
+                        alliancePose(AutonomousConstants.SECOND_RIGHT_END_INTAKE_POSE),
+                        AutonomousConstants.INTAKE_CONSTRAINTS,
+                        AutonomousConstants.END_PATH_VELOCITY,
+                        Flippable.isRedAlliance() ? 0 : 180,
+                        AutonomousConstants.RIGHT_INTAKE_ROTATION_TARGETS,
+                        alliancePose(AutonomousConstants.SECOND_RIGHT_MIDDLE_POSE)
+                ) :
+
+                goToPose(
+                        alliancePose(AutonomousConstants.SECOND_LEFT_END_INTAKE_POSE),
+                        AutonomousConstants.INTAKE_CONSTRAINTS,
+                        AutonomousConstants.END_PATH_VELOCITY,
+                        Flippable.isRedAlliance() ? 0 : 180,
+                        AutonomousConstants.LEFT_INTAKE_ROTATION_TARGETS,
+                        alliancePose(AutonomousConstants.SECOND_LEFT_MIDDLE_POSE));
+
+        path.preventFlipping = true;
+        Logger.recordOutput("Autonomous/secondIntakePath", path.getPathPoses().toArray(new Pose2d[0]));
+
+        return path;
+    }
+
+    private static Command getFirstIntakePathCommand() {
+        return SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getFirstIntakePath);
     }
 
     private static Command getSecondIntakePathCommand() {
-        Pose2d rightStartIntakePose = new Pose2d(AutonomousConstants.SECOND_STARTING_X_POSITION, AutonomousConstants.SECOND_STARTING_Y_POSITION, Rotation2d.fromDegrees(AutonomousConstants.SECOND_STARTING_HEADING_ANGLE));
-        Pose2d rightEndIntakePose = new Pose2d(AutonomousConstants.SECOND_END_X_POSITION, AutonomousConstants.SECOND_END_Y_POSITION, Rotation2d.fromDegrees(AutonomousConstants.SECOND_END_HEADING_ANGLE));
-        Pose2d leftStartIntakePose = FieldConstants.mirror(rightStartIntakePose, Rotation2d.fromDegrees(AutonomousConstants.LEFT_SECOND_STARTING_HEADING_ANGLE));
-        Pose2d leftEndIntakePose = FieldConstants.mirror(rightEndIntakePose, Rotation2d.fromDegrees(AutonomousConstants.LEFT_SECOND_END_HEADING_ANGLE));
-
-        List<Waypoint> SECOND_INTAKE_WAYPOINTS = PathPlannerPath.waypointsFromPoses(
-                FieldConstants.isRight() ? leftStartIntakePose : rightStartIntakePose,
-                FieldConstants.isRight() ? leftEndIntakePose : rightEndIntakePose
-        );
-
-        PathPlannerPath path = new PathPlannerPath(
-                SECOND_INTAKE_WAYPOINTS,
-                AutonomousConstants.INTAKE_CONSTRAINTS,
-                null,
-                new GoalEndState(AutonomousConstants.END_PATH_VELOCITY, FieldConstants.isRight() ? leftEndIntakePose.getRotation() : rightEndIntakePose.getRotation())
-        );
-
-        path.preventFlipping = true;
-
-        Logger.recordOutput("Autonomous/secondIntakePath", path.getPathPoses().toArray(new Pose2d[0]));
-
-        return SwerveCommands.getFollowPathCommand(() -> path);
+        return SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getSecondIntakePath);
     }
 
     private static PathPlannerPath scoreOutSideOfAllianceZone() {
-        boolean isRed = Flippable.isRedAlliance();
+        boolean isRight = FieldConstants.isRight();
 
-        double trenchY = FieldConstants.isRight() ? AutonomousConstants.UPPER_TRENCH_Y : AutonomousConstants.LOWER_TRENCH_Y;
-
-        double entranceX = isRed
-                ? FieldConstants.FIELD_LENGTH_METERS - AutonomousConstants.BLUE_SCORING_TRENCH_ENTRANCE_X
-                : AutonomousConstants.BLUE_SCORING_TRENCH_ENTRANCE_X;
-
-        double exitX = isRed
-                ? FieldConstants.FIELD_LENGTH_METERS - AutonomousConstants.BLUE_SCORING_TRENCH_EXIT_X
-                : AutonomousConstants.BLUE_SCORING_TRENCH_EXIT_X;
-
-        Rotation2d heading = Rotation2d.fromDegrees(isRed ? 0 : 180);
-
-        Pose2d trenchEntrancePose = new Pose2d(entranceX, trenchY, heading);
-        Pose2d trenchExitPose = new Pose2d(exitX, trenchY, heading);
-
-        Pose2d scoringPose = new Pose2d(
-                isRed ? FieldConstants.FIELD_LENGTH_METERS - 3.0 : 3.0,
-                trenchY,
-                Rotation2d.fromDegrees(isRed ? 180 : 0)
-        );
-
-        double endHeading = Math.toDegrees(Math.atan2(
-                scoringPose.getY() - trenchExitPose.getY(),
-                scoringPose.getX() - trenchExitPose.getX()
-        ));
+        Pose2d scoringPose = isRight ? AutonomousConstants.LEFT_SCORING_POSE : AutonomousConstants.RIGHT_SCORING_POSE,
+                trenchExit = isRight ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE : AutonomousConstants.LEFT_TRENCH_EXIT_POSE,
+                trenchEntrance = isRight ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE,
+                firstWaypoint =  new Pose2d(trenchExit.getTranslation(), Rotation2d.fromDegrees(0)),
+                secondWaypoint = new Pose2d(trenchEntrance.getTranslation(), Rotation2d.fromDegrees(0));
 
         PathPlannerPath path = goToPose(
                 scoringPose,
-                AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
+                AutonomousConstants.SCORING_CONSTRAINTS,
                 AutonomousConstants.END_PATH_VELOCITY,
-                endHeading,
-                trenchEntrancePose,
-                trenchExitPose
+                0,
+                AutonomousConstants.SCORING_ROTATION_TARGETS,
+                firstWaypoint,
+                secondWaypoint
         );
 
         Logger.recordOutput("Autonomous/scorePath", path.getPathPoses().toArray(new Pose2d[0]));
@@ -193,28 +204,89 @@ public class GeneralAutonomousCommands {
     }
 
     private static Command getGoToFirstIntakePathCommand() {
+        Pose2d endWaypoint = FieldConstants.isRight()
+                ? AutonomousConstants.END_LEFT_POSE_FOR_GOTO_FIRST_INTAKE_POSE
+                : AutonomousConstants.END_POSE_FOR_GOTO_FIRST_INTAKE_POSE;
+
+        double endHeading = FieldConstants.isRight()
+                ? AutonomousConstants.LEFT_FIRST_STARTING_HEADING_ANGLE
+                : AutonomousConstants.FIRST_STARTING_HEADING_ANGLE;
+
+        Pose2d firstWaypoint = FieldConstants.isRobotInAllianceZone()
+                ? FieldConstants.isRight()
+                ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE
+                : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE
+                : null,
+
+                secondWaypoint = FieldConstants.isRobotInAllianceZone()
+                        ? FieldConstants.isRight()
+                        ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE
+                        : AutonomousConstants.LEFT_TRENCH_EXIT_POSE
+                        : null;
+
         return SwerveCommands.getFollowPathCommand(() -> goToPose(
-                FieldConstants.isRight() ? AutonomousConstants.END_LEFT_POSE_FOR_GOTO_FIRST_INTAKE_POSE : AutonomousConstants.END_POSE_FOR_GOTO_FIRST_INTAKE_POSE,
+                endWaypoint,
                 AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
                 AutonomousConstants.END_GOTO_PATH_VELOCITY,
-                FieldConstants.isRight() ? AutonomousConstants.LEFT_FIRST_STARTING_HEADING_ANGLE : AutonomousConstants.FIRST_STARTING_HEADING_ANGLE,
-                FieldConstants.isRobotInAllianceZone() ? FieldConstants.isRight() ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE : null,
-                FieldConstants.isRobotInAllianceZone() ? FieldConstants.isRight() ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE : AutonomousConstants.LEFT_TRENCH_EXIT_POSE : null
+                endHeading,
+                AutonomousConstants.GOTO_INTAKE_ROTATION_TARGETS,
+                firstWaypoint,
+                secondWaypoint
         ));
     }
 
     private static Command getGoToSecondIntakePathCommand() {
+        Pose2d endWaypoint = FieldConstants.isRight()
+                ? AutonomousConstants.END_LEFT_POSE_FOR_GOTO_SECOND_INTAKE_POSE
+                : AutonomousConstants.END_POSE_FOR_GOTO_SECOND_INTAKE_POSE;
+
+        double endHeading = FieldConstants.isRight()
+                ? AutonomousConstants.LEFT_SECOND_STARTING_HEADING_ANGLE
+                : AutonomousConstants.SECOND_STARTING_HEADING_ANGLE;
+
+        Pose2d firstWaypoint =
+                FieldConstants.isRobotInAllianceZone()
+                        ? FieldConstants.isRight()
+                          ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE
+                          : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE
+                        : null,
+
+                secondWaypoint = FieldConstants.isRobotInAllianceZone()
+                        ? FieldConstants.isRight()
+                        ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE
+                        : AutonomousConstants.LEFT_TRENCH_EXIT_POSE
+                        : null;
+
+
         return SwerveCommands.getFollowPathCommand(() -> goToPose(
-                FieldConstants.isRight() ? AutonomousConstants.END_LEFT_POSE_FOR_GOTO_SECOND_INTAKE_POSE : AutonomousConstants.END_POSE_FOR_GOTO_SECOND_INTAKE_POSE,
+                endWaypoint,
                 AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
                 AutonomousConstants.END_GOTO_PATH_VELOCITY,
-                FieldConstants.isRight() ? AutonomousConstants.LEFT_SECOND_STARTING_HEADING_ANGLE : AutonomousConstants.SECOND_STARTING_HEADING_ANGLE,
-                FieldConstants.isRobotInAllianceZone() ? FieldConstants.isRight() ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE : null,
-                FieldConstants.isRobotInAllianceZone() ? FieldConstants.isRight() ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE : AutonomousConstants.LEFT_TRENCH_EXIT_POSE : null
+                endHeading,
+                AutonomousConstants.GOTO_INTAKE_ROTATION_TARGETS,
+                firstWaypoint,
+                secondWaypoint
         ));
     }
 
-    private static void setDeliveryToFalse() {
-        isDeliveryFirstAuto = false;
+    private static Pose2d alliancePose(Pose2d pose) {
+        return Flippable.isRedAlliance() ? FlippingUtil.flipFieldPose(pose) : pose;
+    }
+
+    private static void setIntakeToFalse() {
+        AutonomousConstants.IS_INTAKE_FIRST_AUTO = false;
+    }
+
+    private static void setScoreToFalse() {
+        AutonomousConstants.IS_SCORE_FIRST_AUTO = false;
+    }
+
+    private static double headingAngle(Pose2d targetPose) {
+         double headingAngle = Math.atan2(
+                targetPose.getY() - RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getY(),
+                targetPose.getX() - RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX()
+         );
+
+         return headingAngle;
     }
 }

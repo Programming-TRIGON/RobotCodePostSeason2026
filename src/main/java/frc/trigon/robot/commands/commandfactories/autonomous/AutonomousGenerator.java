@@ -3,11 +3,9 @@ package frc.trigon.robot.commands.commandfactories.autonomous;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import frc.trigon.robot.constants.FieldConstants;
+import frc.trigon.robot.constants.AutonomousConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
-import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 public class AutonomousGenerator {
@@ -44,7 +42,8 @@ public class AutonomousGenerator {
 
     private static Command getAutonomousStateSequenceCommand() {
         return new SequentialCommandGroup(
-                Commands.runOnce(() -> GeneralAutonomousCommands.isDeliveryFirstAuto = getStateFromIndex(0) == AutonomousState.COLLECT_FROM_NATURAL_ZONE),
+                Commands.runOnce(() -> AutonomousConstants.IS_INTAKE_FIRST_AUTO = getStateFromIndex(0) == AutonomousState.COLLECT_FROM_NATURAL_ZONE || getStateFromIndex(1) == AutonomousState.COLLECT_FROM_NATURAL_ZONE),
+                Commands.runOnce(() -> AutonomousConstants.IS_SCORE_FIRST_AUTO = getStateFromIndex(0) == AutonomousState.SCORE),
                 getCommandFromState(0),
                 getCommandFromState(1),
                 getCommandFromState(2),
