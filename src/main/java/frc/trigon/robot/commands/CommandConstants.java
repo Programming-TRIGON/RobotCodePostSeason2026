@@ -32,7 +32,7 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 public class CommandConstants {
     private static final XboxController DRIVER_CONTROLLER = OperatorConstants.DRIVER_CONTROLLER;
     private static final double
-            MINIMUM_TRANSLATION_SHIFT_POWER = 0.30,
+            MINIMUM_TRANSLATION_SHIFT_POWER = 0.3,
             MINIMUM_ROTATION_SHIFT_POWER = 0.4;
     private static final double JOYSTICK_ORIENTED_ROTATION_DEADBAND = 0.07;
     private static final double
@@ -86,7 +86,7 @@ public class CommandConstants {
             ),
             CALCULATE_CAMERA_POSITION_COMMAND = new CameraPositionCalculationCommand(
                     RobotContainer.ROBOT_POSE_ESTIMATOR::getEstimatedRobotPose,
-                    Rotation2d.fromDegrees(180 + 23.0),
+                    Rotation2d.fromDegrees(30),
                     (omegaRadiansPerSecond) -> RobotContainer.SWERVE.selfRelativeDrive(new ChassisSpeeds(0, 0, omegaRadiansPerSecond)),
                     RobotContainer.SWERVE
             ),
