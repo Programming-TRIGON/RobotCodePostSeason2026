@@ -114,7 +114,9 @@ public class IntakeConstants {
 
     static final Rotation2d ANGLE_TOLERANCE = Rotation2d.fromDegrees(2);
     static final double INTAKE_ASSIST_CURRENT_THRESHOLD = 18;
-    static final Rotation2d MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100);
+    static final Rotation2d
+            MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
+            MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(30);//TODO: Find angle
 
     static {
         configureMasterAngleMotor();

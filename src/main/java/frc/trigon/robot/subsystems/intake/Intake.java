@@ -87,6 +87,10 @@ public class Intake extends MotorSubsystem {
         return isPastAngle(IntakeConstants.MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING);
     }
 
+    public boolean isPastMinimumAngleForHopperToAgitate() {
+        return isPastAngle(IntakeConstants.MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE);
+    }
+
     public boolean atState(IntakeConstants.IntakeState targetState) {
         return targetState == this.targetState && atTargetState();
     }
