@@ -22,7 +22,6 @@ public class ShootingMap {
     private static void addHubPoints() {
         addPoint(HUB_MAP,2.2042, 7.2,Rotation2d.fromDegrees(20.1),0.8);
         addPoint(HUB_MAP,1.91 + 0.29 + 0.5842, 7.9,Rotation2d.fromDegrees(20.5),1.17);
-//        addPoint(HUB_MAP,3 + 0.29 + 0.5842, 8.6,Rotation2d.fromDegrees(25),1.2);
         addPoint(HUB_MAP,4.07 + 0.29 + 0.5842, 9.4,Rotation2d.fromDegrees(35),1.33);
     }
     //  distance from ball exit point to bumper 0.290144086
