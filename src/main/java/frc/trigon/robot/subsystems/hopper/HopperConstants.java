@@ -108,7 +108,7 @@ public class HopperConstants {
 
     public enum HopperState {
         OPEN(MAXIMUM_LENGTH_METERS),
-        CLOSE_WHILE_CLOSING_INTAKE(0.05),
+        AGITATE(MAXIMUM_LENGTH_METERS - 0.03),
         CLOSE(MINIMUM_LENGTH_METERS);
 
         public final double targetPositionMeters;

@@ -17,8 +17,11 @@ import frc.trigon.robot.misc.shootingcalculations.ShootingCalculations;
 import frc.trigon.robot.misc.shootingcalculations.ShootingState;
 import frc.trigon.robot.subsystems.hood.HoodCommands;
 import frc.trigon.robot.subsystems.hood.HoodConstants;
+import frc.trigon.robot.subsystems.hopper.HopperCommands;
+import frc.trigon.robot.subsystems.hopper.HopperConstants;
 import frc.trigon.robot.subsystems.indexer.IndexerCommands;
 import frc.trigon.robot.subsystems.indexer.IndexerConstants;
+import frc.trigon.robot.subsystems.intake.IntakeCommands;
 import frc.trigon.robot.subsystems.intake.IntakeConstants;
 import frc.trigon.robot.subsystems.loader.LoaderCommands;
 import frc.trigon.robot.subsystems.loader.LoaderConstants;
@@ -66,7 +69,8 @@ public class ShootingCommands {
                         getSafeSwerveWhileShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetFieldRelativeYaw()),
                         getAimHoodForShootingCommand(),
                         ShooterCommands.getAimForShootingCommand(),
-                        getIntakeSequenceWhileShootingCommand()
+                        getIntakeSequenceWhileShootingCommand(),
+                        getHopperSequenceWhileShootingCommand()
                 )
         ).beforeStarting(
                 () -> CommandConstants.setSwerveSpeedMultiplier(CommandConstants.SHOOTING_SWERVE_SPEED_MULTIPLIER)
@@ -256,6 +260,14 @@ public class ShootingCommands {
                 FuelIntakeCommands.getOpenIntakeWhenHopperReadyCommand(IntakeConstants.IntakeState.POWERED_OPEN).until(OperatorConstants.CLOSE_INTAKE_WHILE_SHOOTING_TRIGGER),
                 FuelIntakeCommands.getCloseIntakeWhileShootingCommand().onlyWhile(OperatorConstants.CLOSE_INTAKE_WHILE_SHOOTING_TRIGGER)
         ).repeatedly();
+    }
+
+    public static Command getHopperSequenceWhileShootingCommand() {
+        return GeneralCommands.getContinuousConditionalCommand(
+                new HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.AGITATE),
+                new HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.OPEN),
+                () -> IntakeCommands.IS_STUCK_ON_HOPPER.get() && RobotContainer.INTAKE.isPastMinimumAngleForHopperToAgitate()
+        );
     }
 
     public static Command getEnableFixedOverrideSwerveAimCommand() {

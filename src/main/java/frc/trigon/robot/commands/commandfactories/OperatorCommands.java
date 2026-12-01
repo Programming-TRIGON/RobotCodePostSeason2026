@@ -19,7 +19,7 @@ public class OperatorCommands {
     ).debounce(OperatorConstants.RUMBLE_WHEN_CAMERAS_DISCONNECTED_DEBOUNCE_TIME_SECONDS);
 
     public static Command getRumbleCommands() {
-        return new ParallelCommandGroup(//Unique don't run when disabled decorators because .ignoringDisable() doesn't override a parent command
+        return new ParallelCommandGroup(//Unique ignoreDisable decorators because .ignoringDisable() doesn't override a parent command
                 getRumbleWhenCamerasDisconnectedCommand(),//.unless(DriverStation::isDisabled).repeatedly(),
                 getRumbleToIndicateActiveShiftEndingCommand().unless(DriverStation::isDisabled).repeatedly(),
                 getRumbleToIndicateActiveShiftStartingCommand().unless(DriverStation::isDisabled).repeatedly()
