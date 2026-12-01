@@ -155,7 +155,7 @@ public class AutonomousConstants {
             LEFT_SCORING_POSE = new Pose2d(LEFT_SCORING_X_POSITION, LEFT_SCORING_Y_POSITION, Rotation2d.fromDegrees(LEFT_SCORING_END_HEADING));
 
     public static final List<RotationTarget>
-            GOTO_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(0)), new RotationTarget(2.0, Rotation2d.fromDegrees(0))),
+            GOTO_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180))),
             RIGHT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(-50)), new RotationTarget(1.5, Rotation2d.fromDegrees(20))),
             LEFT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(50)), new RotationTarget(1.5, Rotation2d.fromDegrees(-20))),
 
