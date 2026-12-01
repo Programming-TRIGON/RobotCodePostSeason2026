@@ -264,9 +264,9 @@ public class ShootingCommands {
 
     public static Command getHopperSequenceWhileShootingCommand() {
         return GeneralCommands.getContinuousConditionalCommand(
-                new HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.AGITATE),
-                new HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.OPEN),
-                () -> IntakeCommands.IS_STUCK_ON_HOPPER.get() && RobotContainer.INTAKE.isPastMinimumAngleForHopperToAgitate()
+                HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.AGITATE),
+                HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.OPEN),
+                () -> IntakeCommands.IS_STUCK_ON_HOPPER.getAsBoolean() && RobotContainer.INTAKE.isPastMinimumAngleForHopperToAgitate()
         );
     }
 
