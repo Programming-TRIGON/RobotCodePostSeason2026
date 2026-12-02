@@ -55,22 +55,22 @@ public class AutonomousConstants {
             FIRST_END_X_POSITION = 6.226,
             FIRST_END_Y_POSITION = 0.611,
 
-            SECOND_STARTING_X_POSITION = 9.25,
-            SECOND_STARTING_Y_POSITION = 0.64,
+            SECOND_STARTING_X_POSITION = 8.9,
+            SECOND_STARTING_Y_POSITION = 1.46,
             SECOND_MIDDLE_X_POSITION = 6.691,
-            SECOND_MIDDLE_Y_POSITION = 3.669,
-            SECOND_END_X_POSITION = 5.9,
-            SECOND_END_Y_POSITION = 0.64,
+            SECOND_MIDDLE_Y_POSITION = 3.39,
+            SECOND_END_X_POSITION = 6.3,
+            SECOND_END_Y_POSITION = 0.9,
 
             FIRST_STARTING_HEADING_ANGLE = 90.0,
             SECOND_STARTING_HEADING_ANGLE = 90.0,
-            FIRST_END_HEADING_ANGLE = 0,
-            SECOND_END_HEADING_ANGLE = 0,
+            FIRST_END_HEADING_ANGLE = 180,
+            SECOND_END_HEADING_ANGLE = 180,
 
             LEFT_FIRST_STARTING_HEADING_ANGLE = -90.0,
             LEFT_SECOND_STARTING_HEADING_ANGLE = -90.0,
-            LEFT_FIRST_END_HEADING_ANGLE = 0,
-            LEFT_SECOND_END_HEADING_ANGLE = 0,
+            LEFT_FIRST_END_HEADING_ANGLE = 180,
+            LEFT_SECOND_END_HEADING_ANGLE = 180,
 
             ENTER_RIGHT_TRENCH_X_POSITION = 13.5,
             ENTER_RIGHT_TRENCH_Y_POSITION = 7.4,
@@ -88,8 +88,8 @@ public class AutonomousConstants {
             LEFT_SCORING_X_POSITION = 14,
             LEFT_SCORING_Y_POSITION = 7,
 
-            RIGHT_SCORING_END_HEADING = -50,
-            LEFT_SCORING_END_HEADING =  50,
+            RIGHT_SCORING_END_HEADING = 180,
+            LEFT_SCORING_END_HEADING =  180,
 
             HEADING_ANGLE_FROM_ALLIANCE_ZONE = 180,
             HEADING_ANGLE_TO_ALLIANCE_ZONE = 180;
@@ -101,23 +101,23 @@ public class AutonomousConstants {
             INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 1 * Math.PI;
 
     private final static double
+            GOTO_INTAKE_MAX_VELOCITY_MPS = 4.0,
+            GOTO_INTAKE_MAX_ACCELERATION_MPSSQ = 3.0,
+            GOTO_INTAKE_MAX_ANGULAR_VELOCITY_PER_SEC = 1.5 * Math.PI,
+            GOTO_INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 3.5 * Math.PI;
+
+    private final static double
             SCORE_MAX_VELOCITY_MPS = 4.0,
             SCORE_MAX_ACCELERATION_MPSSQ = 3.0,
             SCORE_MAX_ANGULAR_VELOCITY_PER_SEC = 1.5 * Math.PI,
             SCORE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 3.5 * Math.PI;
 
     private final static double
-            GOTO_INTAKE_MAX_VELOCITY_MPS = 4.0,
-            GOTO_INTAKE_MAX_ACCELERATION_MPSSQ = 3.0,
-            GOTO_INTAKE_MAX_ANGULAR_VELOCITY_PER_SEC = 1.5 * Math.PI,
-            GOTO_INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 3.5 * Math.PI;
+            SLOW_PATH_MAX_VELOCITY_MPS = 1.5,
+            SLOW_PATH_MAX_ACCELERATION_MPSSQ = 1,
+            SLOW_PATH_MAX_ANGULAR_VELOCITY_PER_SEC = 1 * Math.PI,
+            SLOW_PATH_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 1 * Math.PI;
 
-    public static final PathConstraints SCORING_CONSTRAINTS = new PathConstraints(
-            SCORE_MAX_VELOCITY_MPS,
-            SCORE_MAX_ACCELERATION_MPSSQ,
-            SCORE_MAX_ANGULAR_VELOCITY_PER_SEC,
-            SCORE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ
-    );
 
     public static final PathConstraints INTAKE_CONSTRAINTS = new PathConstraints(
             INTAKE_MAX_VELOCITY_MPS,
@@ -133,10 +133,24 @@ public class AutonomousConstants {
             GOTO_INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ
     );
 
-    public static Pose2d END_POSE_FOR_GOTO_FIRST_INTAKE_POSE = new Pose2d(FIRST_STARTING_X_POSITION, FIRST_STARTING_Y_POSITION, Rotation2d.fromDegrees(FIRST_STARTING_HEADING_ANGLE)),
-            END_POSE_FOR_GOTO_SECOND_INTAKE_POSE = new Pose2d(SECOND_STARTING_X_POSITION, SECOND_STARTING_Y_POSITION, Rotation2d.fromDegrees(SECOND_STARTING_HEADING_ANGLE)),
-            END_LEFT_POSE_FOR_GOTO_FIRST_INTAKE_POSE = FieldConstants.mirror(END_POSE_FOR_GOTO_FIRST_INTAKE_POSE, Rotation2d.fromDegrees(LEFT_FIRST_STARTING_HEADING_ANGLE)),
-            END_LEFT_POSE_FOR_GOTO_SECOND_INTAKE_POSE = FieldConstants.mirror(END_POSE_FOR_GOTO_SECOND_INTAKE_POSE, Rotation2d.fromDegrees(LEFT_SECOND_STARTING_HEADING_ANGLE)),
+    public static final PathConstraints SCORING_CONSTRAINTS = new PathConstraints(
+            SCORE_MAX_VELOCITY_MPS,
+            SCORE_MAX_ACCELERATION_MPSSQ,
+            SCORE_MAX_ANGULAR_VELOCITY_PER_SEC,
+            SCORE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ
+    );
+
+    public static final PathConstraints SLOW_PATH_CONSTRAINTS = new PathConstraints(
+            SLOW_PATH_MAX_VELOCITY_MPS,
+            SLOW_PATH_MAX_ACCELERATION_MPSSQ,
+            SLOW_PATH_MAX_ANGULAR_VELOCITY_PER_SEC,
+            SLOW_PATH_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ
+    );
+
+    public static Pose2d END_RIGHT_POSE_FOR_GOTO_FIRST_INTAKE_POSE = new Pose2d(FIRST_STARTING_X_POSITION, FIRST_STARTING_Y_POSITION, Rotation2d.fromDegrees(FIRST_STARTING_HEADING_ANGLE)),
+            END_RIGHT_POSE_FOR_GOTO_SECOND_INTAKE_POSE = new Pose2d(SECOND_STARTING_X_POSITION, SECOND_STARTING_Y_POSITION, Rotation2d.fromDegrees(SECOND_STARTING_HEADING_ANGLE)),
+            END_LEFT_POSE_FOR_GOTO_FIRST_INTAKE_POSE = FieldConstants.mirror(END_RIGHT_POSE_FOR_GOTO_FIRST_INTAKE_POSE, Rotation2d.fromDegrees(LEFT_FIRST_STARTING_HEADING_ANGLE)),
+            END_LEFT_POSE_FOR_GOTO_SECOND_INTAKE_POSE = FieldConstants.mirror(END_RIGHT_POSE_FOR_GOTO_SECOND_INTAKE_POSE, Rotation2d.fromDegrees(LEFT_SECOND_STARTING_HEADING_ANGLE)),
 
             RIGHT_TRENCH_ENTRANCE_POSE = new Pose2d(ENTER_RIGHT_TRENCH_X_POSITION, ENTER_RIGHT_TRENCH_Y_POSITION, Rotation2d.fromDegrees(HEADING_ANGLE_FROM_ALLIANCE_ZONE)),
             RIGHT_TRENCH_EXIT_POSE = new Pose2d(EXIT_RIGHT_TRENCH_X_POSITION, EXIT_RIGHT_TRENCH_Y_POSITION, Rotation2d.fromDegrees(HEADING_ANGLE_FROM_ALLIANCE_ZONE)),
@@ -160,17 +174,22 @@ public class AutonomousConstants {
             LEFT_SCORING_POSE = new Pose2d(LEFT_SCORING_X_POSITION, LEFT_SCORING_Y_POSITION, Rotation2d.fromDegrees(LEFT_SCORING_END_HEADING));
 
     public static final List<RotationTarget>
-            GOTO_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180))),
-            RIGHT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(-50)), new RotationTarget(1.5, Rotation2d.fromDegrees(20))),
-            LEFT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(50)), new RotationTarget(1.5, Rotation2d.fromDegrees(-20))),
+            FIRST_RIGHT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(-100)), new RotationTarget(1.0, Rotation2d.fromDegrees(15)), new RotationTarget(1.5, Rotation2d.fromDegrees(80))),
+            FIRST_LEFT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(100)), new RotationTarget(1.0, Rotation2d.fromDegrees(-15)), new RotationTarget(1.5, Rotation2d.fromDegrees(-80))),
 
-            SCORING_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180)));
+            SECOND_RIGHT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(-87)), new RotationTarget(1.0, Rotation2d.fromDegrees(46)), new RotationTarget(1.5, Rotation2d.fromDegrees(99))),
+            SECOND_LEFT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(87)), new RotationTarget(1.0, Rotation2d.fromDegrees(-46)), new RotationTarget(1.5, Rotation2d.fromDegrees(-99))),
+
+            RIGHT_SCORING_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180))),
+            LEFT_SCORING_ROTATION_TARGETS =  List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180))),
+
+            FIXED_SCORING_ROTATION_TARGET = List.of();
 
     public static final double
             SHORT_SCORING_TIMEOUT_SECONDS = 3,
             NORMAL_SCORING_TIMEOUT_SECONDS = 5,
             NORMAL_DELIVERY_TIMEOUT = 4,
-            NORMAL_INTAKE_TIMEOUT = 6,
+            NORMAL_INTAKE_TIMEOUT = 7,
             AUTONOMOUS_SHOOTING_DURATION_SECONDS = 4;
 
     public static final PathConstraints
