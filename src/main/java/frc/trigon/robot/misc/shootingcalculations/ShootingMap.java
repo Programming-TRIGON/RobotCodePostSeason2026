@@ -35,12 +35,16 @@ public class ShootingMap {
     //  0.8742 meter total plus
 
     private static void addDeliveryPoints() {
-        addPoint(DELIVERY_MAP, 2.50, 5.2, Rotation2d.fromDegrees(26.5), 0.68);
-        addPoint(DELIVERY_MAP, 3.00, 5.81, Rotation2d.fromDegrees(27), 0.75);
-        addPoint(DELIVERY_MAP, 4.00, 7.03, Rotation2d.fromDegrees(29), 0.92);
-        addPoint(DELIVERY_MAP, 5.00, 8.3, Rotation2d.fromDegrees(31), 1.09);
-        addPoint(DELIVERY_MAP, 6.00, 9.70, Rotation2d.fromDegrees(34), 1.29);
-//        addPoint(DELIVERY_MAP, 7.00, 11.46, Rotation2d.fromDegrees(37), 1.51);
+        addPoint(DELIVERY_MAP, 1.00, 2.71, Rotation2d.fromDegrees(37.0), 0.62);
+        addPoint(DELIVERY_MAP, 2.00, 4.20, Rotation2d.fromDegrees(37.0), 0.82);
+        addPoint(DELIVERY_MAP, 3.00, 5.40, Rotation2d.fromDegrees(37.0), 0.98);
+        addPoint(DELIVERY_MAP, 4.50, 6.97, Rotation2d.fromDegrees(37.0), 1.20);
+        addPoint(DELIVERY_MAP, 6.00, 8.40, Rotation2d.fromDegrees(37.0), 1.39);
+        addPoint(DELIVERY_MAP, 7.50, 9.78, Rotation2d.fromDegrees(37.0), 1.56);
+        addPoint(DELIVERY_MAP, 9.00, 11.16, Rotation2d.fromDegrees(37.0), 1.73);
+        addPoint(DELIVERY_MAP, 11.00, 13.02, Rotation2d.fromDegrees(37.0), 1.93);
+        addPoint(DELIVERY_MAP, 14.00, 15.99, Rotation2d.fromDegrees(37.0), 2.23);
+        addPoint(DELIVERY_MAP, 18.00, 20.46, Rotation2d.fromDegrees(37.0), 2.61);
     }
 
     private static void addPoint(InterpolatingTreeMap<Double, ShotParameters> map, double distanceMeters, double velocityMetersPerSecond, Rotation2d pitch, double timeOfFlightSeconds) {
