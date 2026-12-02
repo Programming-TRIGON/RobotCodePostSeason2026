@@ -44,8 +44,8 @@ public class IntakeConstants {
     static final CANcoderEncoder ANGLE_ENCODER = new CANcoderEncoder(ANGLE_ENCODER_ID, ANGLE_ENCODER_NAME, RobotConstants.CANIVORE_NAME);
 
     private static final double
-            ARM_SENSOR_TO_MECHANISM_GEAR_RATIO = 0.9,
-            ARM_ROTOR_TO_SENSOR_GEAR_RATIO = 53.036554,
+            ARM_SENSOR_TO_MECHANISM_GEAR_RATIO = 1,
+            ARM_ROTOR_TO_SENSOR_GEAR_RATIO = 72.62,
             INTAKE_MOTOR_GEAR_RATIO = 2.55;
     static final boolean FOC_ENABLED = true;
     private static final MotorAlignmentValue
@@ -140,13 +140,13 @@ public class IntakeConstants {
         config.Feedback.RotorToSensorRatio = ARM_ROTOR_TO_SENSOR_GEAR_RATIO;
         config.Feedback.SensorToMechanismRatio = ARM_SENSOR_TO_MECHANISM_GEAR_RATIO;
 
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 73;
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 40;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 6;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0012995 : 0.078125;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 4.2246 : 6;
-        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.13211 : 0.40198999643325806;
-        config.Slot0.kG = RobotHardwareStats.isSimulation() ? 0.15639 : 0.675;
+        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0012995 : 0.41046875;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 4.2246 : 3.8;
+        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.13211 : 0;
+        config.Slot0.kG = RobotHardwareStats.isSimulation() ? 0.15639 : 0.38;
 
         config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         config.Slot0.GravityArmPositionOffset = -0.0400390625;

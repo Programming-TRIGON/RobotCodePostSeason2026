@@ -64,7 +64,7 @@ public class RobotContainer {
         configureBindings();
 
 
-        configureSysIDBindings(LOADER);
+        configureSysIDBindings(INTAKE);
     }
 
     /**
