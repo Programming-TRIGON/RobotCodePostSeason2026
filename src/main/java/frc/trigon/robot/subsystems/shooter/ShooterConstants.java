@@ -66,7 +66,7 @@ public class ShooterConstants {
     /**
      * The boost multiplier used when no boost was calibrated (e.g. a shooting map with no boost points, or the calibration command's boost field left at 0).
      */
-    public static final double DEFAULT_BOOST_MULTIPLIER = 1.15;
+    public static final double DEFAULT_BOOST_MULTIPLIER = 1.1;
     static final double BOOST_DURATION_SECONDS = 0.7;
     public static final Transform3d FUEL_EXIT_SHOOTER_POSE = new Transform3d(
             new Translation3d(-0.160855914, 0, 0.462125568),
