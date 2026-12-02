@@ -20,29 +20,31 @@ public class ShootingMap {
     }
 
     private static void addHubPoints() {
-        addPoint(HUB_MAP,1.54, 7 * 0.8725,Rotation2d.fromDegrees(20),0.85);
-        addPoint(HUB_MAP,2.085 ,7.8 * 0.8725, Rotation2d.fromDegrees(20),0.93);
-        addPoint(HUB_MAP,2.4,8.1 * 0.8725, Rotation2d.fromDegrees(21),1.05);
-        addPoint(HUB_MAP, 2.95, 8.4 * 0.8725, Rotation2d.fromDegrees(22), 1.23);
-        //addPoint(HUB_MAP, 3.42, 9.1, Rotation2d.fromDegrees(23), 1.23);
-        addPoint(HUB_MAP,3.89,9.8 * 0.8725, Rotation2d.fromDegrees(24),1.3);
+        addPoint(HUB_MAP, 1.01, 6.4, Rotation2d.fromDegrees(20), 1);
+        addPoint(HUB_MAP, 2.87, 7.7, Rotation2d.fromDegrees(20), 1);
+        addPoint(HUB_MAP, 3.56, 8.7, Rotation2d.fromDegrees(21), 1);
 
-//        addPoint(HUB_MAP, , , , );
-//        addPoint(HUB_MAP, , , , );\][\[]
+//        addPoint(HUB_MAP,2.2042, 7.2,Rotation2d.fromDegrees(20.1),1.17);
+//        addPoint(HUB_MAP,2.7842, 7.9,Rotation2d.fromDegrees(20.5),1.17);
 
-//        addPoint(HUB_MAP, , , , );
-//        addPoint(HUB_MAP, , , , );
-//        addPoint(HUB_MAP, , , , );
+//        addPoint(HUB_MAP,4.9442, 9.4,Rotation2d.fromDegrees(35),1.18);
+
     }
-    //  distance from ball exit point to bumper 0.290144086
+    //  distance from ball exit point to bumper 0.29 meters
+    //  distance from starting of the hub to the middle 0.5842
+    //  0.8742 meter total plus
 
     private static void addDeliveryPoints() {
-        addPoint(DELIVERY_MAP, 2.50, 5.2 * 0.8725, Rotation2d.fromDegrees(26.5), 0.68);
-        addPoint(DELIVERY_MAP, 3.00, 5.81 * 0.8725, Rotation2d.fromDegrees(27), 0.75);
-        addPoint(DELIVERY_MAP, 4.00, 7.03 * 0.8725, Rotation2d.fromDegrees(29), 0.92);
-        addPoint(DELIVERY_MAP, 5.00, 8.3 * 0.8725, Rotation2d.fromDegrees(31), 1.09);
-        addPoint(DELIVERY_MAP, 6.00, 9.70 * 0.8725, Rotation2d.fromDegrees(34), 1.29);
-        addPoint(DELIVERY_MAP, 7.00, 11.46 * 0.8725, Rotation2d.fromDegrees(37), 1.51);
+        addPoint(DELIVERY_MAP, 1.00, 2.71, Rotation2d.fromDegrees(37.0), 0.62);
+        addPoint(DELIVERY_MAP, 2.00, 4.20, Rotation2d.fromDegrees(37.0), 0.82);
+        addPoint(DELIVERY_MAP, 3.00, 5.40, Rotation2d.fromDegrees(37.0), 0.98);
+        addPoint(DELIVERY_MAP, 4.50, 6.97, Rotation2d.fromDegrees(37.0), 1.20);
+        addPoint(DELIVERY_MAP, 6.00, 8.40, Rotation2d.fromDegrees(37.0), 1.39);
+        addPoint(DELIVERY_MAP, 7.50, 9.78, Rotation2d.fromDegrees(37.0), 1.56);
+        addPoint(DELIVERY_MAP, 9.00, 11.16, Rotation2d.fromDegrees(37.0), 1.73);
+        addPoint(DELIVERY_MAP, 11.00, 13.02, Rotation2d.fromDegrees(37.0), 1.93);
+        addPoint(DELIVERY_MAP, 14.00, 15.99, Rotation2d.fromDegrees(37.0), 2.23);
+        addPoint(DELIVERY_MAP, 18.00, 20.46, Rotation2d.fromDegrees(37.0), 2.61);
     }
 
     private static void addPoint(InterpolatingTreeMap<Double, ShotParameters> map, double distanceMeters, double velocityMetersPerSecond, Rotation2d pitch, double timeOfFlightSeconds) {

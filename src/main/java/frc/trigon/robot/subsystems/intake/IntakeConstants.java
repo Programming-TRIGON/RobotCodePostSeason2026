@@ -44,15 +44,15 @@ public class IntakeConstants {
     static final CANcoderEncoder ANGLE_ENCODER = new CANcoderEncoder(ANGLE_ENCODER_ID, ANGLE_ENCODER_NAME, RobotConstants.CANIVORE_NAME);
 
     private static final double
-            ARM_SENSOR_TO_MECHANISM_GEAR_RATIO = 0.9,
-            ARM_ROTOR_TO_SENSOR_GEAR_RATIO = 53.036554,
+            ARM_SENSOR_TO_MECHANISM_GEAR_RATIO = 1,
+            ARM_ROTOR_TO_SENSOR_GEAR_RATIO = 72.62,
             INTAKE_MOTOR_GEAR_RATIO = 2.55;
     static final boolean FOC_ENABLED = true;
     private static final MotorAlignmentValue
             INTAKE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed,
             ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
-            INTAKE_MOTORS_CURRENT_LIMIT = 60,
+            INTAKE_MOTORS_CURRENT_LIMIT = 75,
             ANGLE_MOTORS_CURRENT_LIMIT = 40;
     static final double
             DEFAULT_MAXIMUM_VELOCITY = RobotHardwareStats.isSimulation() ? 8 : 3,
@@ -68,8 +68,8 @@ public class IntakeConstants {
             INTAKE_LENGTH_METERS = 0.369,
             INTAKE_MASS_KILOGRAMS = 3.2;
     static final Rotation2d
-            MINIMUM_ANGLE = Rotation2d.fromDegrees(0),
-            MAXIMUM_ANGLE = Rotation2d.fromDegrees(155);
+            MINIMUM_ANGLE = Rotation2d.fromDegrees(5),
+            MAXIMUM_ANGLE = Rotation2d.fromDegrees(150);
     private static final boolean SHOULD_ARM_SIMULATE_GRAVITY = true;
     private static final double INTAKE_MOTOR_MOMENT_OF_INERTIA = 0.003;
     static final SingleJointedArmSimulation INTAKE_ANGLE_SIMULATION = new SingleJointedArmSimulation(
@@ -114,7 +114,9 @@ public class IntakeConstants {
 
     static final Rotation2d ANGLE_TOLERANCE = Rotation2d.fromDegrees(2);
     static final double INTAKE_ASSIST_CURRENT_THRESHOLD = 18;
-    static final Rotation2d MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100);
+    static final Rotation2d
+            MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
+            MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(100);//TODO: Find angle
 
     static {
         configureMasterAngleMotor();
@@ -138,13 +140,13 @@ public class IntakeConstants {
         config.Feedback.RotorToSensorRatio = ARM_ROTOR_TO_SENSOR_GEAR_RATIO;
         config.Feedback.SensorToMechanismRatio = ARM_SENSOR_TO_MECHANISM_GEAR_RATIO;
 
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 73;
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 30;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 6;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0012995 : 0.078125;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 4.2246 : 6;
-        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.13211 : 0.40198999643325806;
-        config.Slot0.kG = RobotHardwareStats.isSimulation() ? 0.15639 : 0.675;
+        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0012995 : 0.41046875;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 4.2246 : 3.8;
+        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.13211 : 0;
+        config.Slot0.kG = RobotHardwareStats.isSimulation() ? 0.15639 : 0.38;
 
         config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         config.Slot0.GravityArmPositionOffset = -0.0400390625;
@@ -258,7 +260,7 @@ public class IntakeConstants {
         REST(0, MAXIMUM_ANGLE, 1),
         OPEN(0, MINIMUM_ANGLE, 1.2),
         CLOSE(0, MAXIMUM_ANGLE, 1),
-        POWERED_OPEN(6, MINIMUM_ANGLE, 1),
+        POWERED_OPEN(7, MINIMUM_ANGLE, 1),
         POWERED_CLOSE(4, MAXIMUM_ANGLE, 0.7),
         REVERSE_POWERED_OPEN(-3, MINIMUM_ANGLE, 1),
         ASSIST_OPEN(-2, MINIMUM_ANGLE, 1),

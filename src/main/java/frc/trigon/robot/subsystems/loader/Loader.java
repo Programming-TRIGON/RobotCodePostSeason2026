@@ -80,7 +80,7 @@ public class Loader extends MotorSubsystem {
     }
 
     void setTargetState(LoaderConstants.LoaderState targetState) {
-        setTargetVelocity(targetState.targetVelocity);
+        setTargetVelocity(targetState.targetVelocityMetersPerSecond);
     }
 
     void aimForFixedShooting(double shooterTargetVelocityMetersPerSecond) {

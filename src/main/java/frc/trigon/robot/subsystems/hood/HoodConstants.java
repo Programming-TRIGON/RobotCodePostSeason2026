@@ -50,8 +50,8 @@ public class HoodConstants {
     );
 
     static final SysIdRoutine.Config SYSID_CONFIG = new SysIdRoutine.Config(
-            Units.Volts.of(0.3).per(Units.Seconds),
-            Units.Volts.of(0.6),
+            Units.Volts.of(1.9).per(Units.Seconds),
+            Units.Volts.of(1.65),
             null
     );
 
