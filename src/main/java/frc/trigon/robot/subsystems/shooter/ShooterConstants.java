@@ -93,9 +93,9 @@ public class ShooterConstants {
         config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.7 : 0.65;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
         config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.042219 : 0.29;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.20542 : 0.227;
-        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0095657 : 0.013309;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0077279 : 0.29;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.23158 : 0.227;
+        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.011817 : 0.013309;
 
         config.MotionMagic.MotionMagicCruiseVelocity = RobotHardwareStats.isSimulation() ? 15 : 12.5;
         config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 60.0 : 30;
