@@ -63,15 +63,18 @@ public class ShooterConstants {
             BOTTOM_WHEEL_DIAMETER = 0.1016;
     static final double EFFECTIVE_WHEEL_DIAMETER = AVERAGE_GEAR_RATIO * 0.5 * ((TOP_WHEEL_DIAMETER / TOP_WHEEL_GEAR_RATIO) + (BOTTOM_WHEEL_DIAMETER / BOTTOM_WHEEL_GEAR_RATIO));
     static final double VELOCITY_TOLERANCE_METERS_PER_SECOND = 0.2;
-    static final double
-            BOOST_VELOCITY_METERS_PER_SECOND_MULTIPLIER = 1.1,
-            BOOST_DURATION_SECONDS = 0.7;
+    /**
+     * The boost multiplier used when no boost was calibrated (e.g. a shooting map with no boost points, or the calibration command's boost field left at 0).
+     */
+    public static final double DEFAULT_BOOST_MULTIPLIER = 1.15;
+    static final double BOOST_DURATION_SECONDS = 0.7;
     public static final Transform3d FUEL_EXIT_SHOOTER_POSE = new Transform3d(
             new Translation3d(-0.160855914, 0, 0.462125568),
             new Rotation3d(0, 0, Rotation2d.k180deg.getRadians())
     );
     public static final double
             FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND = 8.5 * 0.8725,
+            FIXED_DELIVERY_SHOOTING_BOOST_MULTIPLIER = 1.15,
             EJECT_FROM_SHOOTER_TARGET_VELOCITY_METERS_PER_SECOND = 4 * 0.8725,
             DEFAULT_SHOOTER_VELOCITY_METERS_PER_SECOND = 4;
     private static final double FULL_HOPPER_DUMP_TIME_SECONDS = 3;

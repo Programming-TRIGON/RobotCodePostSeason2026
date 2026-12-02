@@ -10,6 +10,7 @@ import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXMotor;
 import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXSignal;
 import frc.trigon.lib.utilities.Conversions;
 import frc.trigon.robot.misc.shootingcalculations.ShootingCalculations;
+import frc.trigon.robot.misc.shootingcalculations.ShootingState;
 import frc.trigon.robot.subsystems.MotorSubsystem;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -21,6 +22,7 @@ public class Shooter extends MotorSubsystem {
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(ShooterConstants.FOC_ENABLED);
     private final Timer boostTimer = new Timer();
     private double targetVelocityMetersPerSecond = 0;
+    private double targetBoostMultiplier = ShooterConstants.DEFAULT_BOOST_MULTIPLIER;
     private boolean isBoostEnabled = false;
 
     public Shooter() {
@@ -54,6 +56,7 @@ public class Shooter extends MotorSubsystem {
         Logger.recordOutput("Shooter/TargetVelocityMetersPerSecond", getBoostedTargetVelocityMetersPerSecond());
         Logger.recordOutput("Shooter/TargetProfiledVelocityMetersPerSecond", targetProfiledVelocityMetersPerSecond);
         Logger.recordOutput("Shooter/IsBoostEnabled", isBoostEnabled);
+        Logger.recordOutput("Shooter/TargetBoostMultiplier", targetBoostMultiplier);
     }
 
     @Override
@@ -100,12 +103,17 @@ public class Shooter extends MotorSubsystem {
     }
 
     void aimForShooting() {
-        final double targetVelocityMetersPerSecond = shootingCalculations.getTargetShootingState().targetShootingVelocityMetersPerSecond();
-        setTargetVelocity(targetVelocityMetersPerSecond);
+        final ShootingState targetShootingState = shootingCalculations.getTargetShootingState();
+        setTargetVelocity(targetShootingState.targetShootingVelocityMetersPerSecond(), targetShootingState.targetBoostMultiplier());
     }
 
     void setTargetVelocity(double targetVelocityMetersPerSecond) {
+        setTargetVelocity(targetVelocityMetersPerSecond, ShooterConstants.DEFAULT_BOOST_MULTIPLIER);
+    }
+
+    void setTargetVelocity(double targetVelocityMetersPerSecond, double targetBoostMultiplier) {
         this.targetVelocityMetersPerSecond = targetVelocityMetersPerSecond;
+        this.targetBoostMultiplier = targetBoostMultiplier;
         applyTargetVelocity();
     }
 
@@ -139,7 +147,7 @@ public class Shooter extends MotorSubsystem {
     }
 
     private double getBoostedTargetVelocityMetersPerSecond() {
-        return isBoostEnabled ? targetVelocityMetersPerSecond * ShooterConstants.BOOST_VELOCITY_METERS_PER_SECOND_MULTIPLIER : targetVelocityMetersPerSecond;
+        return isBoostEnabled ? targetVelocityMetersPerSecond * targetBoostMultiplier : targetVelocityMetersPerSecond;
     }
 
     private double meterToRotations(double distanceMeters) {
