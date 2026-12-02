@@ -75,12 +75,12 @@ public class LoaderConstants {
 
         config.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.024919 : 0.4;
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.024919 : 0.025472;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
         config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0082118 : 0.37898;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.34824 : 0.20148;
-        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0080956 : 0.0071164;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0082118 : 0.3529;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.34824 : 0.3529;
+        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0080956 : 0.0078458;
 
         config.MotionMagic.MotionMagicCruiseVelocity = RobotHardwareStats.isSimulation() ? 15 : Loader.metersToRotations(10);
         config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 60 : Loader.metersToRotations(30);
