@@ -24,8 +24,21 @@ public class ShooterCommands {
         );
     }
 
+    /**
+     * Same as {@link #getDebuggingCommand()}, but with a boost whose multiplier is also read from the dashboard.
+     * Leaving the boost multiplier at 0 uses {@link ShooterConstants#DEFAULT_BOOST_MULTIPLIER}.
+     */
     public static Command getBoostedDebuggingCommand() {
-        return getDebuggingCommand().beforeStarting(RobotContainer.SHOOTER::enableBoost);
+        return new NetworkTablesCommand(
+                (targetVelocityMetersPerSecond, targetBoostMultiplier) -> RobotContainer.SHOOTER.setTargetVelocity(
+                        targetVelocityMetersPerSecond,
+                        targetBoostMultiplier <= 0 ? ShooterConstants.DEFAULT_BOOST_MULTIPLIER : targetBoostMultiplier
+                ),
+                false,
+                Set.of(RobotContainer.SHOOTER),
+                "Debugging/ShooterTargetVelocityMetersPerSecond",
+                "Debugging/ShooterBoostMultiplier"
+        ).beforeStarting(RobotContainer.SHOOTER::enableBoost);
     }
 
     public static Command getShooterDefaultCommand() {
@@ -46,8 +59,12 @@ public class ShooterCommands {
         );
     }
 
-    public static Command getBoostedSetTargetVelocityCommand(DoubleSupplier targetVelocityMetersPerSecond) {
-        return getSetTargetVelocityCommand(targetVelocityMetersPerSecond).beforeStarting(RobotContainer.SHOOTER::enableBoost);
+    public static Command getBoostedSetTargetVelocityCommand(DoubleSupplier targetVelocityMetersPerSecond, DoubleSupplier targetBoostMultiplier) {
+        return new StartEndCommand(
+                () -> RobotContainer.SHOOTER.setTargetVelocity(targetVelocityMetersPerSecond.getAsDouble(), targetBoostMultiplier.getAsDouble()),
+                RobotContainer.SHOOTER::stop,
+                RobotContainer.SHOOTER
+        ).beforeStarting(RobotContainer.SHOOTER::enableBoost);
     }
 
     public static Command getAimForShootingCommand() {
