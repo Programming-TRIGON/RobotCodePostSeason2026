@@ -3,6 +3,7 @@ package frc.trigon.robot.subsystems.shooter;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.sysid.SysIdRoutineLog;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXMotor;
@@ -18,7 +19,9 @@ public class Shooter extends MotorSubsystem {
     private final TalonFXMotor motor = ShooterConstants.MASTER_MOTOR;
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(ShooterConstants.FOC_ENABLED);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(ShooterConstants.FOC_ENABLED);
+    private final Timer boostTimer = new Timer();
     private double targetVelocityMetersPerSecond = 0;
+    private boolean isBoostEnabled = false;
 
     public Shooter() {
         setName("Shooter");
@@ -34,6 +37,7 @@ public class Shooter extends MotorSubsystem {
 
     @Override
     public void stop() {
+        disableBoost();
         motor.stopMotor();
         targetVelocityMetersPerSecond = 0;
         ShooterConstants.MECHANISM.setTargetVelocity(0);
@@ -43,11 +47,13 @@ public class Shooter extends MotorSubsystem {
     public void updatePeriodically() {
         motor.update();
         ShooterConstants.FOLLOWER_MOTOR.update();
+        updateBoost();
         final double currentVelocityMetersPerSecond = getCurrentVelocityMetersPerSecond();
         final double targetProfiledVelocityMetersPerSecond = rotationToMeters(motor.getSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE));
         Logger.recordOutput("Shooter/CurrentVelocityMetersPerSecond", currentVelocityMetersPerSecond);
-        Logger.recordOutput("Shooter/TargetVelocityMetersPerSecond", this.targetVelocityMetersPerSecond);
+        Logger.recordOutput("Shooter/TargetVelocityMetersPerSecond", getBoostedTargetVelocityMetersPerSecond());
         Logger.recordOutput("Shooter/TargetProfiledVelocityMetersPerSecond", targetProfiledVelocityMetersPerSecond);
+        Logger.recordOutput("Shooter/IsBoostEnabled", isBoostEnabled);
     }
 
     @Override
@@ -76,6 +82,8 @@ public class Shooter extends MotorSubsystem {
     }
 
     public boolean atVelocity(double targetVelocityMetersPerSecond) {
+        if (isBoostEnabled)
+            return getCurrentVelocityMetersPerSecond() > targetVelocityMetersPerSecond - ShooterConstants.VELOCITY_TOLERANCE_METERS_PER_SECOND;
         return Math.abs(getCurrentVelocityMetersPerSecond() - targetVelocityMetersPerSecond) < ShooterConstants.VELOCITY_TOLERANCE_METERS_PER_SECOND;
     }
 
@@ -98,7 +106,40 @@ public class Shooter extends MotorSubsystem {
 
     void setTargetVelocity(double targetVelocityMetersPerSecond) {
         this.targetVelocityMetersPerSecond = targetVelocityMetersPerSecond;
-        motor.setControl(velocityRequest.withVelocity(meterToRotations(targetVelocityMetersPerSecond)));
+        applyTargetVelocity();
+    }
+
+    void enableBoost() {
+        isBoostEnabled = true;
+        boostTimer.stop();
+        boostTimer.reset();
+    }
+
+    void startBoostTimer() {
+        if (isBoostEnabled && !boostTimer.isRunning())
+            boostTimer.restart();
+    }
+
+    private void updateBoost() {
+        if (!isBoostEnabled || !boostTimer.hasElapsed(ShooterConstants.BOOST_DURATION_SECONDS))
+            return;
+
+        disableBoost();
+        applyTargetVelocity();
+    }
+
+    private void disableBoost() {
+        isBoostEnabled = false;
+        boostTimer.stop();
+        boostTimer.reset();
+    }
+
+    private void applyTargetVelocity() {
+        motor.setControl(velocityRequest.withVelocity(meterToRotations(getBoostedTargetVelocityMetersPerSecond())));
+    }
+
+    private double getBoostedTargetVelocityMetersPerSecond() {
+        return isBoostEnabled ? targetVelocityMetersPerSecond * ShooterConstants.BOOST_VELOCITY_METERS_PER_SECOND_MULTIPLIER : targetVelocityMetersPerSecond;
     }
 
     private double meterToRotations(double distanceMeters) {
