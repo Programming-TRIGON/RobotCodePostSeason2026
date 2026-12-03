@@ -112,7 +112,7 @@ public class IntakeConstants {
             new Rotation3d(0, 0, 0)
     );
 
-    static final Rotation2d ANGLE_TOLERANCE = Rotation2d.fromDegrees(2);
+    static final Rotation2d ANGLE_TOLERANCE = Rotation2d.fromDegrees(3);
     static final double INTAKE_ASSIST_CURRENT_THRESHOLD = 18;
     static final Rotation2d
             MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
@@ -139,10 +139,11 @@ public class IntakeConstants {
         config.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
         config.Feedback.RotorToSensorRatio = ARM_ROTOR_TO_SENSOR_GEAR_RATIO;
         config.Feedback.SensorToMechanismRatio = ARM_SENSOR_TO_MECHANISM_GEAR_RATIO;
-
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 30;
-        config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
+f
+        
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 26;
+        config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0.05;
+        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 3;
         config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0012995 : 0.41046875;
         config.Slot0.kV = RobotHardwareStats.isSimulation() ? 4.2246 : 3.8;
         config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.13211 : 0;
