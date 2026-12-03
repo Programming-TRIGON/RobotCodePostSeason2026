@@ -9,9 +9,7 @@ import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.constants.AutonomousConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
-import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
-import java.util.function.Supplier;
 
 public class AutonomousGenerator {
     public static final LoggedDashboardChooser<AutonomousState>
@@ -69,7 +67,7 @@ public class AutonomousGenerator {
         return switch (state) {
             case SCORE -> GeneralAutonomousCommands.getAutonomousScoreCommand();
             case DELIVERY -> GeneralAutonomousCommands.getAutonomousDeliveryCommand();
-            case COLLECT_FROM_NATURAL_ZONE -> GeneralAutonomousCommands.getAutonomousCollectFromNaturalZoneCommand();
+            case COLLECT_FROM_NATURAL_ZONE -> GeneralAutonomousCommands.getAutonomousCollectFromNeutralZoneCommand();
         };
 
     }

@@ -23,12 +23,10 @@ import frc.trigon.robot.commands.commandfactories.AutonomousCommands;
 import frc.trigon.robot.commands.commandfactories.FuelIntakeCommands;
 import frc.trigon.robot.commands.commandfactories.ShootingCommands;
 import frc.trigon.robot.commands.commandfactories.autonomous.AutonomousGenerator;
-import frc.trigon.robot.commands.commandfactories.autonomous.GeneralAutonomousCommands;
 import frc.trigon.robot.subsystems.intake.IntakeCommands;
 import frc.trigon.robot.subsystems.intake.IntakeConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
 import org.json.simple.parser.ParseException;
-import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 import java.io.IOException;
 import java.util.List;
@@ -181,9 +179,6 @@ public class AutonomousConstants {
 
             SECOND_RIGHT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(-87)), new RotationTarget(1.0, Rotation2d.fromDegrees(46)), new RotationTarget(1.5, Rotation2d.fromDegrees(99))),
             SECOND_LEFT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(87)), new RotationTarget(1.0, Rotation2d.fromDegrees(-46)), new RotationTarget(1.5, Rotation2d.fromDegrees(-99))),
-
-//            RIGHT_SCORING_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0)), new RotationTarget(2.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0))),
-//            LEFT_SCORING_ROTATION_TARGETS =  List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0)), new RotationTarget(2.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0))),
 
             FIXED_SCORING_ROTATION_TARGET = List.of();
 

@@ -10,8 +10,6 @@ import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.commands.commandfactories.ShootingCommands;
 import frc.trigon.robot.constants.AutonomousConstants;
 import frc.trigon.robot.constants.FieldConstants;
-
-import edu.wpi.first.wpilibj2.command.Command;
 import frc.trigon.robot.subsystems.intake.IntakeCommands;
 import frc.trigon.robot.subsystems.intake.IntakeConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
@@ -22,27 +20,25 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-
 public class GeneralAutonomousCommands {
     public static LoggedNetworkBoolean SHOULD_DO_FAST_AUTONOMOUS = new LoggedNetworkBoolean("/SmartDashboard/shouldDoFastAutonomous", false);
 
     public static Command getAutonomousScoreCommand() {
         return new ConditionalCommand(
-                getScoringCommand(AutonomousConstants.SHORT_SCORING_TIMEOUT_SECONDS).andThen(new InstantCommand(GeneralAutonomousCommands::setScoreToFalse)),
+                getScoringCommand(AutonomousConstants.SHORT_SCORING_TIMEOUT_SECONDS).andThen(new InstantCommand(GeneralAutonomousCommands::setIsScoreFirstAutoToFalse)),
                 getScoringCommand(AutonomousConstants.NORMAL_SCORING_TIMEOUT_SECONDS),
-
                 () -> AutonomousConstants.IS_SCORE_FIRST_AUTO
         );
     }
 
     private static Command getScoringCommand(double timeout) {
         return new ConditionalCommand(
-                getScoringInsideAllianceZone(timeout),
+                getScoringInsideAllianceZoneCommand(timeout),
 
-                 new SequentialCommandGroup(
-                     SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::scoreOutSideOfAllianceZone),
-                     ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout)
-                 ),
+                new SequentialCommandGroup(
+                        SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getScoringOutsideAllianceZonePath),
+                        ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout)
+                ),
 
                 FieldConstants::isRobotInAllianceZone
         );
@@ -52,17 +48,18 @@ public class GeneralAutonomousCommands {
         return ShootingCommands.getShootingCommand().withTimeout(AutonomousConstants.NORMAL_DELIVERY_TIMEOUT);
     }
 
-    public static Command getAutonomousCollectFromNaturalZoneCommand() {
+    public static Command getAutonomousCollectFromNeutralZoneCommand() {
         return new ConditionalCommand(
                 getCollectCommand(
                         getGoToFirstIntakePathCommand(),
                         getFirstIntakePathCommand()
-                ).andThen(new InstantCommand(GeneralAutonomousCommands::setIntakeToFalse)),
+                ).andThen(new InstantCommand(GeneralAutonomousCommands::setIsIntakeFirstAutoToFalse)),
 
                 getCollectCommand(
                         getGoToSecondIntakePathCommand(),
                         getSecondIntakePathCommand()
                 ),
+
                 () -> AutonomousConstants.IS_INTAKE_FIRST_AUTO
         );
     }
@@ -77,16 +74,26 @@ public class GeneralAutonomousCommands {
         );
     }
 
-    private static PathPlannerPath goToPose(Pose2d endWayPoint, PathConstraints pathConstraints, double endPathVelocity, double endHeading, List<RotationTarget> rotationTargets, Pose2d... waypoints) {
+    private static PathPlannerPath generatePathToPose(Pose2d endWayPoint, PathConstraints pathConstraints, double endPathVelocity, double endHeading, List<RotationTarget> rotationTargets, Pose2d... waypoints) {
         waypoints = Arrays.stream(waypoints).filter(Objects::nonNull).toArray(Pose2d[]::new);
+
         Pose2d[] waypointList = new Pose2d[waypoints.length + 2];
 
         Pose2d firstTarget = waypoints.length > 0 ? waypoints[0] : endWayPoint;
 
-        double headingAngle = headingAngle(firstTarget);
+        double headingAngle = getHeadingAngle(firstTarget);
 
-        waypointList[0] = new Pose2d(RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX(), RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getY(), Rotation2d.fromRadians(headingAngle));
-        waypointList[waypointList.length - 1] = new Pose2d(endWayPoint.getX(), endWayPoint.getY(), Rotation2d.fromDegrees(endHeading));
+        waypointList[0] = new Pose2d(
+                RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX(),
+                RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getY(),
+                Rotation2d.fromRadians(headingAngle)
+        );
+
+        waypointList[waypointList.length - 1] = new Pose2d(
+                endWayPoint.getX(),
+                endWayPoint.getY(),
+                Rotation2d.fromDegrees(endHeading)
+        );
 
         for (int i = 0; i < waypoints.length; i++) {
             waypointList[i + 1] = waypoints[i];
@@ -105,17 +112,27 @@ public class GeneralAutonomousCommands {
         );
 
         path.preventFlipping = true;
+
         Logger.recordOutput("Autonomous/currentGoToPath", path.getPathPoses().toArray(new Pose2d[0]));
 
         return path;
     }
 
-    private static PathPlannerPath scoreOutSideOfAllianceZone() {
+    private static PathPlannerPath getScoringOutsideAllianceZonePath() {
         boolean isRight = FieldConstants.isRight();
 
-        Pose2d scoringPose = isRight ? AutonomousConstants.LEFT_SCORING_POSE : AutonomousConstants.RIGHT_SCORING_POSE,
-                trenchExit = isRight ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE : AutonomousConstants.LEFT_TRENCH_EXIT_POSE,
-                trenchEntrance = isRight ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE,
+        Pose2d scoringPose = isRight
+                ? AutonomousConstants.LEFT_SCORING_POSE
+                : AutonomousConstants.RIGHT_SCORING_POSE,
+
+                trenchExit = isRight
+                        ? AutonomousConstants.RIGHT_TRENCH_EXIT_POSE
+                        : AutonomousConstants.LEFT_TRENCH_EXIT_POSE,
+
+                trenchEntrance = isRight
+                        ? AutonomousConstants.RIGHT_TRENCH_ENTRANCE_POSE
+                        : AutonomousConstants.LEFT_TRENCH_ENTRANCE_POSE,
+
                 firstWaypoint = new Pose2d(trenchExit.getTranslation(), Rotation2d.fromDegrees(0)),
                 secondWaypoint = new Pose2d(trenchEntrance.getTranslation(), Rotation2d.fromDegrees(0));
 
@@ -133,7 +150,7 @@ public class GeneralAutonomousCommands {
 
         scoringPose = new Pose2d(scoringPose.getTranslation(), finalScoringRotation);
 
-        PathPlannerPath path = goToPose(
+        PathPlannerPath path = generatePathToPose(
                 scoringPose,
                 AutonomousConstants.SCORING_CONSTRAINTS,
                 AutonomousConstants.END_PATH_VELOCITY,
@@ -148,13 +165,15 @@ public class GeneralAutonomousCommands {
         return path;
     }
 
-    private static Command getScoringInsideAllianceZone(double timeout) {
+    private static Command getScoringInsideAllianceZoneCommand(double timeout) {
         return new ConditionalCommand(
                 new SequentialCommandGroup(
                         SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getFixedScoringPath),
                         ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout)
                 ),
+
                 ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout),
+
                 GeneralAutonomousCommands::isRobotAboutToHitWallWhileScoring
         );
     }
@@ -164,9 +183,9 @@ public class GeneralAutonomousCommands {
                 ? getNewRobotPoseForRightScoring()
                 : getNewRobotPoseForLeftScoring();
 
-        double endHeading = Math.toDegrees(headingAngle(endPose));
+        double endHeading = Math.toDegrees(getHeadingAngle(endPose));
 
-        PathPlannerPath path = goToPose(
+        PathPlannerPath path = generatePathToPose(
                 endPose,
                 AutonomousConstants.SLOW_PATH_CONSTRAINTS,
                 AutonomousConstants.END_PATH_VELOCITY,
@@ -192,13 +211,21 @@ public class GeneralAutonomousCommands {
     private static Pose2d getNewRobotPoseForRightScoring() {
         Pose2d pose = RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose();
 
-        return new Pose2d(pose.getX(), pose.getY() - 1.5, pose.getRotation());
+        return new Pose2d(
+                pose.getX(),
+                pose.getY() - 1.5,
+                pose.getRotation()
+        );
     }
 
     private static Pose2d getNewRobotPoseForLeftScoring() {
         Pose2d pose = RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose();
 
-        return new Pose2d(pose.getX(), pose.getY() + 1.5, pose.getRotation());
+        return new Pose2d(
+                pose.getX(),
+                pose.getY() + 1.5,
+                pose.getRotation()
+        );
     }
 
     private static Command getGoToFirstIntakePathCommand() {
@@ -267,7 +294,7 @@ public class GeneralAutonomousCommands {
                 );
             }
 
-            PathPlannerPath path = goToPose(
+            PathPlannerPath path = generatePathToPose(
                     endWaypoint,
                     AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
                     AutonomousConstants.END_PATH_VELOCITY,
@@ -349,7 +376,7 @@ public class GeneralAutonomousCommands {
                 );
             }
 
-            PathPlannerPath path = goToPose(
+            PathPlannerPath path = generatePathToPose(
                     endWaypoint,
                     AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
                     AutonomousConstants.END_PATH_VELOCITY,
@@ -369,11 +396,11 @@ public class GeneralAutonomousCommands {
         boolean isRight = FieldConstants.isRight();
         boolean shouldDoFastAutonomous = SHOULD_DO_FAST_AUTONOMOUS.get();
 
-        Pose2d endPose = alliancePose(isRight
+        Pose2d endPose = getAlliancePose(isRight
                 ? AutonomousConstants.FIRST_RIGHT_END_INTAKE_POSE
                 : AutonomousConstants.FIRST_LEFT_END_INTAKE_POSE);
 
-        Pose2d middlePose = alliancePose(isRight
+        Pose2d middlePose = getAlliancePose(isRight
                 ? AutonomousConstants.FIRST_RIGHT_MIDDLE_POSE
                 : AutonomousConstants.FIRST_LEFT_MIDDLE_POSE);
 
@@ -408,7 +435,7 @@ public class GeneralAutonomousCommands {
                     : AutonomousConstants.FIRST_LEFT_INTAKE_ROTATION_TARGETS;
         }
 
-        PathPlannerPath path = goToPose(
+        PathPlannerPath path = generatePathToPose(
                 endPose,
                 AutonomousConstants.INTAKE_CONSTRAINTS,
                 AutonomousConstants.END_PATH_VELOCITY,
@@ -428,11 +455,11 @@ public class GeneralAutonomousCommands {
         boolean isRight = FieldConstants.isRight();
         boolean shouldDoFastAutonomous = SHOULD_DO_FAST_AUTONOMOUS.get();
 
-        Pose2d endPose = alliancePose(isRight
+        Pose2d endPose = getAlliancePose(isRight
                 ? AutonomousConstants.SECOND_RIGHT_END_INTAKE_POSE
                 : AutonomousConstants.SECOND_LEFT_END_INTAKE_POSE);
 
-        Pose2d middlePose = alliancePose(isRight
+        Pose2d middlePose = getAlliancePose(isRight
                 ? AutonomousConstants.SECOND_RIGHT_MIDDLE_POSE
                 : AutonomousConstants.SECOND_LEFT_MIDDLE_POSE);
 
@@ -467,7 +494,7 @@ public class GeneralAutonomousCommands {
                     : AutonomousConstants.SECOND_LEFT_INTAKE_ROTATION_TARGETS;
         }
 
-        PathPlannerPath path = goToPose(
+        PathPlannerPath path = generatePathToPose(
                 endPose,
                 AutonomousConstants.INTAKE_CONSTRAINTS,
                 AutonomousConstants.END_PATH_VELOCITY,
@@ -491,33 +518,31 @@ public class GeneralAutonomousCommands {
         return SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getSecondIntakePath);
     }
 
-
     private static boolean isRobotBetweenWaypoints(Pose2d firstWaypoint, Pose2d secondWaypoint) {
         double robotX = RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX();
 
         return robotX >= Math.min(firstWaypoint.getX(), secondWaypoint.getX()) && robotX <= Math.max(firstWaypoint.getX(), secondWaypoint.getX());
     }
 
-    private static Pose2d alliancePose(Pose2d pose) {
+    private static Pose2d getAlliancePose(Pose2d pose) {
         return Flippable.isRedAlliance() ? FlippingUtil.flipFieldPose(pose) : pose;
     }
 
-    private static void setIntakeToFalse() {
+    private static void setIsIntakeFirstAutoToFalse() {
         AutonomousConstants.IS_INTAKE_FIRST_AUTO = false;
     }
 
-    private static void setScoreToFalse() {
+    private static void setIsScoreFirstAutoToFalse() {
         AutonomousConstants.IS_SCORE_FIRST_AUTO = false;
     }
 
-
-    private static double headingAngle(Pose2d targetPose) {
-         double headingAngle = Math.atan2(
+    private static double getHeadingAngle(Pose2d targetPose) {
+        double headingAngle = Math.atan2(
                 targetPose.getY() - RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getY(),
                 targetPose.getX() - RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getX()
-         );
+        );
 
-         return headingAngle;
+        return headingAngle;
     }
 
     private static List<RotationTarget> getScoringRotationTargets(boolean isBetweenWaypoints) {
@@ -526,7 +551,8 @@ public class GeneralAutonomousCommands {
         );
 
         return isBetweenWaypoints
-                ? List.of(new RotationTarget(1.0, rotation)) : List.of(
+                ? List.of(new RotationTarget(1.0, rotation))
+                : List.of(
                 new RotationTarget(1.0, rotation),
                 new RotationTarget(2.0, rotation)
         );
