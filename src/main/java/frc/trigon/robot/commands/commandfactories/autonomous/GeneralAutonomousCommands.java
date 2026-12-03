@@ -297,7 +297,7 @@ public class GeneralAutonomousCommands {
             PathPlannerPath path = generatePathToPose(
                     endWaypoint,
                     AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
-                    AutonomousConstants.END_PATH_VELOCITY,
+                    AutonomousConstants.END_GOTO_PATH_VELOCITY,
                     endHeading,
                     rotationTargets,
                     firstWaypoint,
@@ -379,7 +379,7 @@ public class GeneralAutonomousCommands {
             PathPlannerPath path = generatePathToPose(
                     endWaypoint,
                     AutonomousConstants.GOTO_INTAKE_CONSTRAINTS,
-                    AutonomousConstants.END_PATH_VELOCITY,
+                    AutonomousConstants.END_GOTO_PATH_VELOCITY,
                     endHeading,
                     rotationTargets,
                     firstWaypoint,
