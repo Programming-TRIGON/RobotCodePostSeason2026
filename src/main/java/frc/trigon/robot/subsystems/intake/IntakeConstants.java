@@ -139,7 +139,7 @@ public class IntakeConstants {
         config.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
         config.Feedback.RotorToSensorRatio = ARM_ROTOR_TO_SENSOR_GEAR_RATIO;
         config.Feedback.SensorToMechanismRatio = ARM_SENSOR_TO_MECHANISM_GEAR_RATIO;
-f
+
         
         config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 26;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0.05;
