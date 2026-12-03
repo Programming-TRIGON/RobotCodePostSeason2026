@@ -3,10 +3,15 @@ package frc.trigon.robot.commands.commandfactories.autonomous;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.constants.AutonomousConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
+
+import java.util.function.Supplier;
 
 public class AutonomousGenerator {
     public static final LoggedDashboardChooser<AutonomousState>
@@ -35,6 +40,7 @@ public class AutonomousGenerator {
 
     public static Command getAutonomousCommand() {
         return new SequentialCommandGroup(
+                new InstantCommand(() -> RobotContainer.SWERVE.initializeDrive(true)),
                 getAutonomousStateSequenceCommand(),
                 SwerveCommands.getClosedLoopSelfRelativeDriveCommand(() -> 0, () -> 0, () -> 0)
         );

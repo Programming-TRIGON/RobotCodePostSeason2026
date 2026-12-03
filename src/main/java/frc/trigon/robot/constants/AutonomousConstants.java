@@ -23,10 +23,12 @@ import frc.trigon.robot.commands.commandfactories.AutonomousCommands;
 import frc.trigon.robot.commands.commandfactories.FuelIntakeCommands;
 import frc.trigon.robot.commands.commandfactories.ShootingCommands;
 import frc.trigon.robot.commands.commandfactories.autonomous.AutonomousGenerator;
+import frc.trigon.robot.commands.commandfactories.autonomous.GeneralAutonomousCommands;
 import frc.trigon.robot.subsystems.intake.IntakeCommands;
 import frc.trigon.robot.subsystems.intake.IntakeConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
 import org.json.simple.parser.ParseException;
+import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 import java.io.IOException;
 import java.util.List;
@@ -46,7 +48,7 @@ public class AutonomousConstants {
 
     public final static double
             END_PATH_VELOCITY = 0.0,
-            END_GOTO_PATH_VELOCITY = 1.5,
+            END_GOTO_PATH_VELOCITY = 3.5,
 
             FIRST_STARTING_X_POSITION = 8.278,
             FIRST_STARTING_Y_POSITION = 1.536,
@@ -64,13 +66,13 @@ public class AutonomousConstants {
 
             FIRST_STARTING_HEADING_ANGLE = 90.0,
             SECOND_STARTING_HEADING_ANGLE = 90.0,
-            FIRST_END_HEADING_ANGLE = 180,
-            SECOND_END_HEADING_ANGLE = 180,
+            FIRST_END_HEADING_ANGLE = 0,
+            SECOND_END_HEADING_ANGLE = 0,
 
             LEFT_FIRST_STARTING_HEADING_ANGLE = -90.0,
             LEFT_SECOND_STARTING_HEADING_ANGLE = -90.0,
-            LEFT_FIRST_END_HEADING_ANGLE = 180,
-            LEFT_SECOND_END_HEADING_ANGLE = 180,
+            LEFT_FIRST_END_HEADING_ANGLE = 0,
+            LEFT_SECOND_END_HEADING_ANGLE = 0,
 
             ENTER_RIGHT_TRENCH_X_POSITION = 13.5,
             ENTER_RIGHT_TRENCH_Y_POSITION = 7.4,
@@ -88,17 +90,17 @@ public class AutonomousConstants {
             LEFT_SCORING_X_POSITION = 14,
             LEFT_SCORING_Y_POSITION = 7,
 
-            RIGHT_SCORING_END_HEADING = 180,
-            LEFT_SCORING_END_HEADING =  180,
+            RIGHT_SCORING_END_HEADING = 0,
+            LEFT_SCORING_END_HEADING =  0,
 
             HEADING_ANGLE_FROM_ALLIANCE_ZONE = 180,
             HEADING_ANGLE_TO_ALLIANCE_ZONE = 180;
 
     private final static double
-            INTAKE_MAX_VELOCITY_MPS = 1.5,
-            INTAKE_MAX_ACCELERATION_MPSSQ = 1,
-            INTAKE_MAX_ANGULAR_VELOCITY_PER_SEC = 1 * Math.PI,
-            INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 1 * Math.PI;
+            INTAKE_MAX_VELOCITY_MPS = 3.5,
+            INTAKE_MAX_ACCELERATION_MPSSQ = 2,
+            INTAKE_MAX_ANGULAR_VELOCITY_PER_SEC = 2 * Math.PI,
+            INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 2 * Math.PI;
 
     private final static double
             GOTO_INTAKE_MAX_VELOCITY_MPS = 4.0,
@@ -180,8 +182,8 @@ public class AutonomousConstants {
             SECOND_RIGHT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(-87)), new RotationTarget(1.0, Rotation2d.fromDegrees(46)), new RotationTarget(1.5, Rotation2d.fromDegrees(99))),
             SECOND_LEFT_INTAKE_ROTATION_TARGETS = List.of(new RotationTarget(0.5, Rotation2d.fromDegrees(87)), new RotationTarget(1.0, Rotation2d.fromDegrees(-46)), new RotationTarget(1.5, Rotation2d.fromDegrees(-99))),
 
-            RIGHT_SCORING_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180))),
-            LEFT_SCORING_ROTATION_TARGETS =  List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(180)), new RotationTarget(2.0, Rotation2d.fromDegrees(180))),
+//            RIGHT_SCORING_ROTATION_TARGETS = List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0)), new RotationTarget(2.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0))),
+//            LEFT_SCORING_ROTATION_TARGETS =  List.of(new RotationTarget(1.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0)), new RotationTarget(2.0, Rotation2d.fromDegrees(GeneralAutonomousCommands.SHOULD_DO_FAST_AUTONOMOUS.get() ? 180 : 0))),
 
             FIXED_SCORING_ROTATION_TARGET = List.of();
 
@@ -189,7 +191,7 @@ public class AutonomousConstants {
             SHORT_SCORING_TIMEOUT_SECONDS = 3,
             NORMAL_SCORING_TIMEOUT_SECONDS = 5,
             NORMAL_DELIVERY_TIMEOUT = 4,
-            NORMAL_INTAKE_TIMEOUT = 7,
+            NORMAL_INTAKE_TIMEOUT = 5,
             AUTONOMOUS_SHOOTING_DURATION_SECONDS = 4;
 
     public static final PathConstraints
