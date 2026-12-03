@@ -52,7 +52,8 @@ public class IntakeConstants {
             INTAKE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed,
             ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
-            INTAKE_MOTORS_CURRENT_LIMIT = 60,
+            INTAKE_MOTORS_STATOR_CURRENT_LIMIT = 60,
+            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 35,
             ANGLE_MOTORS_CURRENT_LIMIT = 40;
     static final double
             DEFAULT_MAXIMUM_VELOCITY = RobotHardwareStats.isSimulation() ? 8 : 3,
@@ -160,10 +161,10 @@ public class IntakeConstants {
         config.CurrentLimits.StatorCurrentLimitEnable = true;
         config.CurrentLimits.StatorCurrentLimit = ANGLE_MOTORS_CURRENT_LIMIT;
 
-//        config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-//        config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAXIMUM_ANGLE.getRotations();
-//        config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-//        config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = MINIMUM_ANGLE.getRotations();
+        config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+        config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAXIMUM_ANGLE.getRotations();
+        config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+        config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = MINIMUM_ANGLE.getRotations();
 
         MASTER_ANGLE_MOTOR.applyConfiguration(config);
         MASTER_ANGLE_MOTOR.setPhysicsSimulation(INTAKE_ANGLE_SIMULATION);
@@ -209,7 +210,9 @@ public class IntakeConstants {
         config.Feedback.SensorToMechanismRatio = INTAKE_MOTOR_GEAR_RATIO;
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.StatorCurrentLimit = INTAKE_MOTORS_CURRENT_LIMIT;
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.StatorCurrentLimit = INTAKE_MOTORS_STATOR_CURRENT_LIMIT;
+        config.CurrentLimits.SupplyCurrentLimit = INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT;
 
         MASTER_INTAKE_MOTOR.applyConfiguration(config);
         MASTER_INTAKE_MOTOR.setPhysicsSimulation(INTAKE_SIMULATION);
@@ -232,7 +235,7 @@ public class IntakeConstants {
         config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.StatorCurrentLimit = INTAKE_MOTORS_CURRENT_LIMIT;
+        config.CurrentLimits.StatorCurrentLimit = INTAKE_MOTORS_STATOR_CURRENT_LIMIT;
 
         FOLLOWER_INTAKE_MOTOR.applyConfiguration(config);
 

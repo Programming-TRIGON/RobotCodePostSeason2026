@@ -38,7 +38,7 @@ public class ShooterConstants {
     private static final double
             STATOR_CURRENT_LIMIT_AMPS = 70,
             SUPPLY_CURRENT_LIMIT_AMPS = 55,
-            SUPPLY_CURRENT_LOWER_LIMIT_AMPS = 50;
+            SUPPLY_CURRENT_LOWER_LIMIT_AMPS = 40;
 
     private static final int MOTOR_AMOUNT = 2;
     private static final DCMotor GEARBOX = DCMotor.getKrakenX60Foc(MOTOR_AMOUNT);
@@ -77,7 +77,7 @@ public class ShooterConstants {
             FIXED_DELIVERY_SHOOTING_BOOST_MULTIPLIER = 1.15,
             EJECT_FROM_SHOOTER_TARGET_VELOCITY_METERS_PER_SECOND = 4 * 0.8725,
             DEFAULT_SHOOTER_VELOCITY_METERS_PER_SECOND = 4;
-    private static final double FULL_HOPPER_DUMP_TIME_SECONDS = 3;
+    private static final double FULL_HOPPER_DUMP_TIME_SECONDS = 1;
 
     static {
         configureMasterMotor();
