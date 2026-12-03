@@ -54,7 +54,7 @@ public class IndexerConstants {
         config.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.StatorCurrentLimit = 60;
+        config.CurrentLimits.StatorCurrentLimit = 50;
 
         MOTOR.applyConfiguration(config);
         MOTOR.setPhysicsSimulation(SIMULATION);

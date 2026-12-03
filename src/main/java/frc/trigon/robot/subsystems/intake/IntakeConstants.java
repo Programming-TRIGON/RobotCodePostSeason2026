@@ -52,7 +52,7 @@ public class IntakeConstants {
             INTAKE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed,
             ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
-            INTAKE_MOTORS_CURRENT_LIMIT = 75,
+            INTAKE_MOTORS_CURRENT_LIMIT = 60,
             ANGLE_MOTORS_CURRENT_LIMIT = 40;
     static final double
             DEFAULT_MAXIMUM_VELOCITY = RobotHardwareStats.isSimulation() ? 8 : 3,
@@ -69,7 +69,7 @@ public class IntakeConstants {
             INTAKE_MASS_KILOGRAMS = 3.2;
     static final Rotation2d
             MINIMUM_ANGLE = Rotation2d.fromDegrees(5),
-            MAXIMUM_ANGLE = Rotation2d.fromDegrees(150);
+            MAXIMUM_ANGLE = Rotation2d.fromDegrees(140);
     private static final boolean SHOULD_ARM_SIMULATE_GRAVITY = true;
     private static final double INTAKE_MOTOR_MOMENT_OF_INERTIA = 0.003;
     static final SingleJointedArmSimulation INTAKE_ANGLE_SIMULATION = new SingleJointedArmSimulation(
@@ -116,7 +116,7 @@ public class IntakeConstants {
     static final double INTAKE_ASSIST_CURRENT_THRESHOLD = 18;
     static final Rotation2d
             MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
-            MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(100);//TODO: Find angle
+            MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(45);//TODO: Find angle
 
     static {
         configureMasterAngleMotor();

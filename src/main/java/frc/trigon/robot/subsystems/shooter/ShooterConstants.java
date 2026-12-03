@@ -36,8 +36,8 @@ public class ShooterConstants {
     static final double AVERAGE_GEAR_RATIO = (TOP_WHEEL_GEAR_RATIO + BOTTOM_WHEEL_GEAR_RATIO) / 2.0;
     private static final MotorAlignmentValue FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
-            STATOR_CURRENT_LIMIT_AMPS = 80,
-            SUPPLY_CURRENT_LIMIT_AMPS = 70,
+            STATOR_CURRENT_LIMIT_AMPS = 70,
+            SUPPLY_CURRENT_LIMIT_AMPS = 55,
             SUPPLY_CURRENT_LOWER_LIMIT_AMPS = 50;
 
     private static final int MOTOR_AMOUNT = 2;

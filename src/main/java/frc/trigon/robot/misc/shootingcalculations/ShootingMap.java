@@ -34,6 +34,7 @@ public class ShootingMap {
     //    addPoint(HUB_MAP, 1.01, 6.4, Rotation2d.fromDegrees(20), 1);
         addPoint(HUB_MAP, 1.95, 6.6, Rotation2d.fromDegrees(20), 1, 1.05);
         addPoint(HUB_MAP, 2.31, 7.1, Rotation2d.fromDegrees(20), 1.12, 1.05);
+        addPoint(HUB_MAP, 1.86 + 0.89, 7.7, Rotation2d.fromDegrees(20.5), 1.14, 1.05);
         //addPoint(HUB_MAP, 2.84, 7.7, Rotation2d.fromDegrees(20), 1, 1.05); finish this one
         addPoint(HUB_MAP, 3.53, 8.38, Rotation2d.fromDegrees(21), 1.30, 1.165);
         addPoint(HUB_MAP, 4.41, 8.85, Rotation2d.fromDegrees(24), 1.5, 1.35);
