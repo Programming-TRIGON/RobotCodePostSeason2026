@@ -61,8 +61,8 @@ public class IndexerConstants {
         MOTOR.applyConfiguration(config);
         MOTOR.setPhysicsSimulation(SIMULATION);
 
-        MOTOR.registerSignal(TalonFXSSignal.MOTOR_VOLTAGE, 100);
-        MOTOR.registerSignal(TalonFXSSignal.STATOR_CURRENT, 100);
+        MOTOR.registerSignal(TalonFXSSignal.MOTOR_VOLTAGE, 50);
+        MOTOR.registerSignal(TalonFXSSignal.STATOR_CURRENT, 50);
     }
 
     public enum IndexerState {

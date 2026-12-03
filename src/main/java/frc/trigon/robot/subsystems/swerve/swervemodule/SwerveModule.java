@@ -198,9 +198,9 @@ public class SwerveModule {
         driveMotor.applyConfiguration(SwerveModuleConstants.generateDriveMotorConfiguration());
         driveMotor.setPhysicsSimulation(SwerveModuleConstants.createDriveMotorSimulation());
 
-        driveMotor.registerSignal(TalonFXSignal.VELOCITY, 100);
-        driveMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 100);
-        driveMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
+        driveMotor.registerSignal(TalonFXSignal.VELOCITY, 50);
+        driveMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 50);
+        driveMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
         driveMotor.registerThreadedSignal(TalonFXSignal.POSITION, RobotPoseEstimatorConstants.ODOMETRY_FREQUENCY_HERTZ);
     }
 
@@ -208,9 +208,9 @@ public class SwerveModule {
         steerMotor.applyConfiguration(SwerveModuleConstants.generateSteerMotorConfiguration(steerMotor.getID()));
         steerMotor.setPhysicsSimulation(SwerveModuleConstants.createSteerMotorSimulation());
 
-        steerMotor.registerSignal(TalonFXSignal.VELOCITY, 100);
-        steerMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 100);
-        steerMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
+        steerMotor.registerSignal(TalonFXSignal.VELOCITY, 50);
+        steerMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 50);
+        steerMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
         steerMotor.registerThreadedSignal(TalonFXSignal.POSITION, RobotPoseEstimatorConstants.ODOMETRY_FREQUENCY_HERTZ);
     }
 

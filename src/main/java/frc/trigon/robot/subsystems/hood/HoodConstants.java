@@ -120,10 +120,10 @@ public class HoodConstants {
         MOTOR.setPhysicsSimulation(SIMULATION);
 
         MOTOR.registerSignal(TalonFXSignal.POSITION, 100);
-        MOTOR.registerSignal(TalonFXSignal.VELOCITY, 100);
-        MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
+        MOTOR.registerSignal(TalonFXSignal.VELOCITY, 50);
+        MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
         MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 100);
-        MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
+        MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
     }
 
     private static void resetHoodPositionIfFirstBoot() {

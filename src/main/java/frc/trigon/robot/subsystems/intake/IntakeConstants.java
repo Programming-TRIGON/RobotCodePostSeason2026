@@ -169,12 +169,12 @@ public class IntakeConstants {
         MASTER_ANGLE_MOTOR.applyConfiguration(config);
         MASTER_ANGLE_MOTOR.setPhysicsSimulation(INTAKE_ANGLE_SIMULATION);
 
-        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.VELOCITY, 100);
+        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.VELOCITY, 50);
         MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 100);
-        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
-        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
+        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
+        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
         MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.POSITION, 100);
-        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.ROTOR_POSITION, 100);
+//        MASTER_ANGLE_MOTOR.registerSignal(TalonFXSignal.ROTOR_POSITION, 100);
     }
 
     private static void configureFollowerAngleMotor() {
@@ -194,8 +194,8 @@ public class IntakeConstants {
         final Follower followerRequest = new Follower(MASTER_ANGLE_MOTOR.getID(), ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER);
         FOLLOWER_ANGLE_MOTOR.setControl(followerRequest);
 
-        FOLLOWER_ANGLE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
-        FOLLOWER_ANGLE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
+        FOLLOWER_ANGLE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
+        FOLLOWER_ANGLE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
     }
 
     private static void configureMasterIntakeMotor() {
@@ -217,12 +217,11 @@ public class IntakeConstants {
         MASTER_INTAKE_MOTOR.applyConfiguration(config);
         MASTER_INTAKE_MOTOR.setPhysicsSimulation(INTAKE_SIMULATION);
 
-        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.VELOCITY, 100);
-        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 100);
-        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
-        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
-        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.POSITION, 100);
-        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.ROTOR_POSITION, 100);
+        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.VELOCITY, 50);
+        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 50);
+        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
+        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
+        MASTER_INTAKE_MOTOR.registerSignal(TalonFXSignal.POSITION, 50);
     }
 
     private static void configureFollowerIntakeMotor() {
@@ -242,8 +241,8 @@ public class IntakeConstants {
         final Follower followerRequest = new Follower(MASTER_INTAKE_MOTOR.getID(), INTAKE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER);
         FOLLOWER_INTAKE_MOTOR.setControl(followerRequest);
 
-        FOLLOWER_INTAKE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
-        FOLLOWER_INTAKE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
+        FOLLOWER_INTAKE_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
+        FOLLOWER_INTAKE_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
     }
 
     private static void configureAngleEncoder() {
@@ -257,7 +256,7 @@ public class IntakeConstants {
         ANGLE_ENCODER.setSimulationInputsFromTalonFX(MASTER_ANGLE_MOTOR);
 
         ANGLE_ENCODER.registerSignal(CANcoderSignal.POSITION, 100);
-        ANGLE_ENCODER.registerSignal(CANcoderSignal.VELOCITY, 100);
+        ANGLE_ENCODER.registerSignal(CANcoderSignal.VELOCITY, 50);
     }
 
     public enum IntakeState {
