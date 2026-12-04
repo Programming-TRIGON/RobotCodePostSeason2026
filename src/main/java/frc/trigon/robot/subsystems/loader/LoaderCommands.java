@@ -44,6 +44,14 @@ public class LoaderCommands {
         );
     }
 
+    public static Command getAimForShootingCommand(DoubleSupplier shooterTargetVelocityMetersPerSecond) {
+        return new ExecuteEndCommand(
+                () -> RobotContainer.LOADER.aimForShooting(shooterTargetVelocityMetersPerSecond.getAsDouble()),
+                RobotContainer.LOADER::stop,
+                RobotContainer.LOADER
+        );
+    }
+
     public static Command getStopCommand() {
         return new StartEndCommand(
                 RobotContainer.LOADER::stop,
