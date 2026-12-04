@@ -7,7 +7,6 @@ import edu.wpi.first.wpilibj.event.BooleanEvent;
 import edu.wpi.first.wpilibj2.command.*;
 import frc.trigon.lib.utilities.flippable.FlippableRotation2d;
 import frc.trigon.lib.utilities.flippable.FlippableTranslation2d;
-import frc.trigon.robot.Robot;
 import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.commands.CommandConstants;
 import frc.trigon.robot.constants.FieldConstants;
@@ -53,7 +52,7 @@ public class ShootingCommands {
                 GeneralCommands.runWhen(
                         new ParallelCommandGroup(
                                 IndexerCommands.getDebuggingCommand(),
-                                LoaderCommands.getAimForShootingCommand(RobotContainer.SHOOTER::getTargetVelocityMetersPerSecond)
+                                LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
                         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand()),
                         () -> RobotContainer.HOOD.atTargetAngle() && RobotContainer.SHOOTER.atTargetVelocity()
                 ).repeatedly()
@@ -303,13 +302,16 @@ public class ShootingCommands {
     }
 
     private static Command getLoadForShootingCommand(BooleanSupplier isDelivery) {
-        return new ParallelCommandGroup(
-                GeneralCommands.getContinuousConditionalCommand(
-                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
+        return GeneralCommands.getContinuousConditionalCommand(
+                new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
-                        isDelivery
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
                 ),
-                LoaderCommands.getAimForShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetShootingVelocityMetersPerSecond())
+                new ParallelCommandGroup(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
+                ),
+                isDelivery
         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
     }
 
@@ -317,13 +319,11 @@ public class ShootingCommands {
         return new ConditionalCommand(
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
-                        LoaderCommands.getAimForShootingCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND)
-                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
                 ),
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
-                        LoaderCommands.getAimForShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond)
-                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
                 ),
                 () -> isDelivery
         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());

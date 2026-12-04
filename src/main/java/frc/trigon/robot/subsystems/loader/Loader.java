@@ -83,7 +83,7 @@ public class Loader extends MotorSubsystem {
         setTargetVelocity(targetState.targetVelocityMetersPerSecond);
     }
 
-    void aimForShooting(double shooterTargetVelocityMetersPerSecond) {
+    void aimForFixedShooting(double shooterTargetVelocityMetersPerSecond) {
         final double targetVelocityMetersPerSecond = shooterTargetVelocityMetersPerSecond * LoaderConstants.TARGET_PERCENTAGE_OF_SHOOTER_VELOCITY;
         setTargetVelocity(targetVelocityMetersPerSecond);
     }
