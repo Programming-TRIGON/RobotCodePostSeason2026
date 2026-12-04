@@ -27,8 +27,8 @@ public class LoaderConstants {
             FOLLOWER_MOTOR = new TalonFXMotor(FOLLOWER_MOTOR_ID, FOLLOWER_MOTOR_NAME);
 
     static final boolean FOC_ENABLED = true;
-    private static final double GEAR_RATIO = 2.83333333333;
-    private static final MotorAlignmentValue FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Aligned;
+    private static final double GEAR_RATIO = 29.0 / 18;
+    private static final MotorAlignmentValue FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
 
     private static final int MOTOR_AMOUNT = 2;
     private static final DCMotor GEARBOX = DCMotor.getKrakenX60Foc(MOTOR_AMOUNT);
@@ -53,13 +53,11 @@ public class LoaderConstants {
     );
 
     static final double MAXIMUM_LOADER_VELOCITY_METERS_PER_SECOND = 10;
-    public static final double EJECT_FROM_INTAKE_VELOCITY = -2;
-    public static final double EJECT_FROM_SHOOTER_VELOCITY = 2;
     public static final double LOAD_FOR_SHOOTING_VELOCITY_THRESHOLD = 1;
     public static final double EJECT_FROM_INTAKE_VELOCITY_THRESHOLD = -1;
     static final double WHEEL_DIAMETER_METERS = 0.05;
     static final double VELOCITY_TOLERANCE_METERS_PER_SECOND = 0.2;
-    public static final double TARGET_PERCENTAGE_OF_SHOOTER_VELOCITY = 0.4;
+    public static final double TARGET_PERCENTAGE_OF_SHOOTER_VELOCITY = 0.9;
 
     static {
         configureLoaderMasterMotor();
@@ -73,31 +71,33 @@ public class LoaderConstants {
         config.Audio.BeepOnConfig = false;
 
         config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-        config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
         config.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.024919 : 0;
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 0.061536 : 0.025472;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
         config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0082118 : 0;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.34824 : 0;
-        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0080956 : 0;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.011157 : 0.3529;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 0.19768 : 0.3529;
+        config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.0089354 : 0.0078458;
 
         config.MotionMagic.MotionMagicCruiseVelocity = RobotHardwareStats.isSimulation() ? 15 : Loader.metersToRotations(10);
-        config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 60.0 : Loader.metersToRotations(15);
+        config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 60 : Loader.metersToRotations(30);
         config.MotionMagic.MotionMagicJerk = config.MotionMagic.MotionMagicAcceleration * 10;
 
-        config.CurrentLimits.StatorCurrentLimit = 40;
         config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.CurrentLimits.StatorCurrentLimit = 50;
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimit = 35;
 
         MASTER_MOTOR.applyConfiguration(config);
         MASTER_MOTOR.setPhysicsSimulation(SIMULATION);
 
-        MASTER_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
+        MASTER_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
         MASTER_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
         MASTER_MOTOR.registerSignal(TalonFXSignal.VELOCITY, 100);
-        MASTER_MOTOR.registerSignal(TalonFXSignal.POSITION, 100);
+        MASTER_MOTOR.registerSignal(TalonFXSignal.POSITION, 50);
         MASTER_MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 100);
     }
 
@@ -108,12 +108,14 @@ public class LoaderConstants {
         config.Audio.BeepOnConfig = false;
 
         config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-        config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
         config.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
-        config.CurrentLimits.StatorCurrentLimit = 40;
         config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.CurrentLimits.StatorCurrentLimit = 50;
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimit = 35;
 
         FOLLOWER_MOTOR.applyConfiguration(config);
         FOLLOWER_MOTOR.setPhysicsSimulation(SIMULATION);
@@ -121,10 +123,22 @@ public class LoaderConstants {
         final Follower followRequest = new Follower(MASTER_MOTOR.getID(), FOLLOWER_ALIGNMENT_TO_MASTER);
         FOLLOWER_MOTOR.setControl(followRequest);
 
-        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
-        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
-        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.VELOCITY, 100);
-        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.POSITION, 100);
-        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 100);
+        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
+        FOLLOWER_MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
+    }
+
+    public enum LoaderState {
+        LOAD_FOR_DELIVERY(5),
+        LOAD_FOR_SHOOTING(5),
+        PRELOAD(1),
+        EJECT_FROM_INTAKE(-4),
+        EJECT_FROM_SHOOTER(4),
+        REST(0);
+
+        public final double targetVelocityMetersPerSecond;
+
+        LoaderState(double targetVelocityMetersPerSecond) {
+            this.targetVelocityMetersPerSecond = targetVelocityMetersPerSecond;
+        }
     }
 }

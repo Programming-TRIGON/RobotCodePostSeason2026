@@ -17,8 +17,11 @@ import frc.trigon.robot.misc.shootingcalculations.ShootingCalculations;
 import frc.trigon.robot.misc.shootingcalculations.ShootingState;
 import frc.trigon.robot.subsystems.hood.HoodCommands;
 import frc.trigon.robot.subsystems.hood.HoodConstants;
+import frc.trigon.robot.subsystems.hopper.HopperCommands;
+import frc.trigon.robot.subsystems.hopper.HopperConstants;
 import frc.trigon.robot.subsystems.indexer.IndexerCommands;
 import frc.trigon.robot.subsystems.indexer.IndexerConstants;
+import frc.trigon.robot.subsystems.intake.IntakeCommands;
 import frc.trigon.robot.subsystems.intake.IntakeConstants;
 import frc.trigon.robot.subsystems.loader.LoaderCommands;
 import frc.trigon.robot.subsystems.loader.LoaderConstants;
@@ -45,14 +48,14 @@ public class ShootingCommands {
     public static Command getShootingMapCalibrationCommand() {
         return new ParallelCommandGroup(
                 HoodCommands.getDebuggingCommand(),
-                LoaderCommands.getDebuggingCommand(),
                 ShooterCommands.getBoostedDebuggingCommand(),
                 GeneralCommands.runWhen(
                         new ParallelCommandGroup(
-                                IndexerCommands.getDebuggingCommand()
-                        ),
-                        () -> RobotContainer.HOOD.atTargetAngle() && RobotContainer.SHOOTER.atTargetVelocity() && RobotContainer.LOADER.atTargetVelocity()
-                ).until(() -> !RobotContainer.HOOD.atTargetAngle() || !RobotContainer.SHOOTER.atTargetVelocity() || !RobotContainer.LOADER.atTargetVelocity()).repeatedly()
+                                IndexerCommands.getDebuggingCommand(),
+                                LoaderCommands.getAimForShootingCommand(RobotContainer.SHOOTER::getTargetVelocityMetersPerSecond)
+                        ).beforeStarting(ShooterCommands.getStartBoostTimerCommand()),
+                        () -> RobotContainer.HOOD.atTargetAngle() && RobotContainer.SHOOTER.atTargetVelocity()
+                ).repeatedly()
         );
     }
 
@@ -61,13 +64,13 @@ public class ShootingCommands {
                 new ParallelCommandGroup(
                         getUpdateShootingCalculationsCommand(),
                         getLoadForShootingWhenReadyCommand(() -> SHOOTING_CALCULATIONS.getCurrentTargetShootingLocation().isDelivery),
-                        LoaderCommands.getAimForShootingCommand(),
                         new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForShooting(() -> SHOOTING_CALCULATIONS.getCurrentTargetShootingLocation().isDelivery))),
                         getSetTargetShootingLocationCommand(),
                         getSafeSwerveWhileShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetFieldRelativeYaw()),
                         getAimHoodForShootingCommand(),
                         ShooterCommands.getBoostedAimForShootingCommand(),
-                        getIntakeSequenceWhileShootingCommand()
+                        getIntakeSequenceWhileShootingCommand(),
+                        getHopperSequenceWhileShootingCommand()
                 )
         ).beforeStarting(
                 () -> CommandConstants.setSwerveSpeedMultiplier(CommandConstants.SHOOTING_SWERVE_SPEED_MULTIPLIER)
@@ -81,21 +84,19 @@ public class ShootingCommands {
                 new ParallelCommandGroup(
                         getUpdateShootingCalculationsCommand(),
                         getLoadForShootingWhenReadyCommand(() -> false),
-                        LoaderCommands.getAimForShootingCommand(),
                         new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForShooting(() -> false))),
                         new InstantCommand(() -> SHOOTING_CALCULATIONS.setTargetShootingLocation(ShootingCalculations.TargetShootingLocation.HUB)),
                         getAimSwerveCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetFieldRelativeYaw()),
                         getAimHoodForShootingCommand(),
-                        ShooterCommands.getBoostedAimForShootingCommand()
+                        ShooterCommands.getAimForShootingCommand()
                 )
         );
     }
 
     public static Command getFixedShootingAtHubCommand() {
         return new ParallelCommandGroup(
-                ShooterCommands.getBoostedSetTargetVelocityCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond),
+                ShooterCommands.getBoostedSetTargetVelocityCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond, () -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetBoostMultiplier),
                 getLoadForFixedShootingAtHubWhenReadyCommand(),
-                LoaderCommands.getAimForFixedShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond),
                 new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForFixedShootingAtHub())),
                 getAimHoodForFixedShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch),
 //                GeneralCommands.getContinuousConditionalCommand(
@@ -124,12 +125,11 @@ public class ShootingCommands {
 
     public static Command getFixedDeliveryShootingCommand() {
         return new ParallelCommandGroup(
-                ShooterCommands.getBoostedSetTargetVelocityCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND),
+                ShooterCommands.getBoostedSetTargetVelocityCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND, () -> ShooterConstants.FIXED_DELIVERY_SHOOTING_BOOST_MULTIPLIER),
                 getLoadForFixedDeliveryWhenReadyCommand(),
                 new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForFixedDelivery())),
                 getAimHoodForFixedShootingCommand(() -> HoodConstants.FIXED_DELIVERY_SHOOTING_HOOD_PITCH),
-                LoaderCommands.getAimForFixedShootingCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND),
-//                getAimSwerveWithOverrideCommand(SwerveConstants.FIXED_DELIVERY_TARGET_FIELD_RELATIVE_YAW::get),
+                getAimSwerveWithOverrideCommand(SwerveConstants.FIXED_DELIVERY_TARGET_FIELD_RELATIVE_YAW::get),
                 getIntakeSequenceWhileShootingCommand()
         );
     }
@@ -176,7 +176,6 @@ public class ShootingCommands {
     public static Command getPrepareForFixedShootingCommand() {
         return new ParallelCommandGroup(
                 HoodCommands.getSetTargetAngleCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch),
-                LoaderCommands.getAimForFixedShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond),
                 ShooterCommands.getSetTargetVelocityCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond),
                 getAimSwerveWithOverrideCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetFieldRelativeYaw.get()),
                 new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForFixedShootingAtHub())),
@@ -196,8 +195,8 @@ public class ShootingCommands {
                         HoodCommands.getSetTargetAngleCommand(() -> getAutonomousBasicPosition().targetPitch),
                         TrenchDetection::isHoodInTrenchZone
                 ),
-                LoaderCommands.getSetTargetVelocityCommand(() -> getAutonomousBasicPosition().targetShootingVelocityMetersPerSecond),
-                ShooterCommands.getBoostedSetTargetVelocityCommand(() -> getAutonomousBasicPosition().targetShootingVelocityMetersPerSecond),
+                LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING),
+                ShooterCommands.getSetTargetVelocityCommand(() -> getAutonomousBasicPosition().targetShootingVelocityMetersPerSecond),
                 GeneralCommands.getContinuousConditionalCommand(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.REST),
@@ -219,8 +218,8 @@ public class ShootingCommands {
                         HoodCommands.getSetTargetAngleCommand(() -> getAutonomousDoubleSwipePosition().targetPitch),
                         TrenchDetection::isHoodInTrenchZone
                 ),
-                LoaderCommands.getSetTargetVelocityCommand(() -> getAutonomousDoubleSwipePosition().targetShootingVelocityMetersPerSecond),
-                ShooterCommands.getBoostedSetTargetVelocityCommand(() -> getAutonomousDoubleSwipePosition().targetShootingVelocityMetersPerSecond),
+                LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING),
+                ShooterCommands.getSetTargetVelocityCommand(() -> getAutonomousDoubleSwipePosition().targetShootingVelocityMetersPerSecond),
                 GeneralCommands.getContinuousConditionalCommand(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.REST),
@@ -263,6 +262,14 @@ public class ShootingCommands {
         ).repeatedly();
     }
 
+    public static Command getHopperSequenceWhileShootingCommand() {
+        return GeneralCommands.getContinuousConditionalCommand(
+                HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.AGITATE),
+                HopperCommands.getSetTargetStateCommand(HopperConstants.HopperState.OPEN),
+                () -> IntakeCommands.IS_STUCK_ON_HOPPER.getAsBoolean() && RobotContainer.INTAKE.isPastMinimumAngleForHopperToAgitate()
+        );
+    }
+
     public static Command getEnableFixedOverrideSwerveAimCommand() {
         return new InstantCommand(ShootingCommands::enableOverrideSwerveAim).ignoringDisable(true);
     }
@@ -273,16 +280,14 @@ public class ShootingCommands {
 
     private static Command getLoadForFixedShootingAtHubWhenReadyCommand() {
         return GeneralCommands.runWhen(
-                getLoadForShootingCommand(() -> false)
-                        .until(SHOULD_STOP_FIXED_SHOOTING_AT_HUB.and(OperatorConstants.LOAD_NOW_TRIGGER.negate())),
+                getLoadForFixedShootingCommand(false).until(SHOULD_STOP_FIXED_SHOOTING_AT_HUB.and(OperatorConstants.LOAD_NOW_TRIGGER.negate())),
                 () -> ShootingCommands.isReadyForFixedShootingAtHub() || OperatorConstants.LOAD_NOW_TRIGGER.getAsBoolean()
         ).repeatedly();
     }
 
     private static Command getLoadForFixedDeliveryWhenReadyCommand() {
         return GeneralCommands.runWhen(
-                getLoadForShootingCommand(() -> true)
-                        .until(SHOULD_STOP_FIXED_DELIVERY.and(OperatorConstants.LOAD_NOW_TRIGGER.negate())),
+                getLoadForFixedShootingCommand(true).until(SHOULD_STOP_FIXED_DELIVERY.and(OperatorConstants.LOAD_NOW_TRIGGER.negate())),
                 () -> ShootingCommands.isReadyForFixedDelivery() || OperatorConstants.LOAD_NOW_TRIGGER.getAsBoolean()
         ).repeatedly();
     }
@@ -296,11 +301,41 @@ public class ShootingCommands {
     }
 
     private static Command getLoadForShootingCommand(BooleanSupplier isDelivery) {
+        return new ParallelCommandGroup(
+                GeneralCommands.getContinuousConditionalCommand(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
+                        isDelivery
+                ),
+                LoaderCommands.getAimForShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetShootingVelocityMetersPerSecond())
+        ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
         return GeneralCommands.getContinuousConditionalCommand(
-                IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
-                IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
+                new ParallelCommandGroup(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+                ),
+                new ParallelCommandGroup(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
+                ),
                 isDelivery
         );
+    }
+
+    private static Command getLoadForFixedShootingCommand(boolean isDelivery) {
+        return new ConditionalCommand(
+                new ParallelCommandGroup(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
+                        LoaderCommands.getAimForShootingCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND)
+                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
+                ),
+                new ParallelCommandGroup(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
+                        LoaderCommands.getAimForShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond)
+                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+                ),
+                () -> isDelivery
+        ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
     }
 
     private static Command getAimHoodForFixedShootingCommand(Supplier<Rotation2d> targetAngleSupplier) {
@@ -357,20 +392,18 @@ public class ShootingCommands {
 
     private static boolean isReadyForFixedDelivery() {
         final boolean isPitchReady = RobotContainer.HOOD.atAngle(HoodConstants.FIXED_DELIVERY_SHOOTING_HOOD_PITCH);
-        final boolean isLoaderVelocityReady = RobotContainer.LOADER.atVelocity(ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND * LoaderConstants.TARGET_PERCENTAGE_OF_SHOOTER_VELOCITY);
         final boolean isShooterVelocityReady = RobotContainer.SHOOTER.atVelocity(ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND);
         final boolean isAngleReady = isSwerveAtAngle(SwerveConstants.FIXED_DELIVERY_TARGET_FIELD_RELATIVE_YAW);
 
-        return isPitchReady && isLoaderVelocityReady && isShooterVelocityReady && isAngleReady;
+        return isPitchReady && isShooterVelocityReady && isAngleReady;
     }
 
     private static boolean isReadyForFixedShootingAtHub() {
         final boolean isPitchReady = RobotContainer.HOOD.atAngle(TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch);
-        final boolean isLoaderVelocityReady = RobotContainer.LOADER.atVelocity(TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond * LoaderConstants.TARGET_PERCENTAGE_OF_SHOOTER_VELOCITY);
         final boolean isShooterVelocityReady = RobotContainer.SHOOTER.atVelocity(TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond);
         final boolean isAngleReady = isSwerveAtFixedAngle(TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetFieldRelativeYaw);
 
-        return isPitchReady && isLoaderVelocityReady && isShooterVelocityReady && isAngleReady;
+        return isPitchReady && isShooterVelocityReady && isAngleReady;
     }
 
     private static boolean isSwerveAtFixedAngle(FlippableRotation2d targetFieldRelativeYaw) {
@@ -434,15 +467,13 @@ public class ShootingCommands {
         final ShootingState targetShootingState = SHOOTING_CALCULATIONS.getTargetShootingState();
         final boolean isYawReady = isSwerveAtAngle(new FlippableRotation2d(targetShootingState.targetFieldRelativeYaw(), false));
         final boolean isPitchReady = RobotContainer.HOOD.atTargetAngle();
-        final boolean isLoaderVelocityReady = RobotContainer.LOADER.atTargetVelocity();
         final boolean isShooterVelocityReady = RobotContainer.SHOOTER.atTargetVelocity();
 
-        Logger.recordOutput("ShootingCalculations/Conditions/isLoaderReady", isLoaderVelocityReady);
         Logger.recordOutput("ShootingCalculations/Conditions/isShooterReady", isShooterVelocityReady);
         Logger.recordOutput("ShootingCalculations/Conditions/isHoodReady", isPitchReady);
         Logger.recordOutput("ShootingCalculations/Conditions/isSwerveReady", isYawReady);
 
-        return isYawReady && isPitchReady && isLoaderVelocityReady && isShooterVelocityReady;
+        return isYawReady && isPitchReady && isShooterVelocityReady;
     }
 
     private static boolean isDeliveryHittingHub() {
@@ -563,27 +594,29 @@ public class ShootingCommands {
     }
 
     public enum FixedShootingPosition { // TODO: Get all values from shooting calculations IRL
-        IN_FRONT_OF_TOWER(Rotation2d.fromDegrees(25), 7.6, Rotation2d.fromDegrees(-177.967), new Translation2d(2.422, 3.948)),
-        BETWEEN_TOWER_AND_HUB(Rotation2d.fromDegrees(23), 7.1, Rotation2d.fromDegrees(177.9), new Translation2d(1.777, 3.948)),
-        RIGHT_TRENCH(Rotation2d.fromDegrees(28), 8.55, Rotation2d.fromDegrees(-100.108), new Translation2d(3.939, 0.776326)),
-        LEFT_TRENCH(Rotation2d.fromDegrees(28), 8.55, Rotation2d.fromDegrees(100.108), new Translation2d(3.939, 7.293)),
-        RIGHT_OF_TOWER(Rotation2d.fromDegrees(28), 9.1, Rotation2d.fromDegrees(-157.736), new Translation2d(0.716, 4.827)),
-        LEFT_OF_TOWER(Rotation2d.fromDegrees(28), 8.95, Rotation2d.fromDegrees(166.564), new Translation2d(0.949, 2.531)),
-        BACK_RIGHT(Rotation2d.fromDegrees(35.538), 9.378, Rotation2d.fromDegrees(-138.946), new Translation2d(0.716, 4.827)),
-        BACK_LEFT(Rotation2d.fromDegrees(35.538), 9.378, Rotation2d.fromDegrees(138.946), new Translation2d(0.949, 2.531)),
-        AUTONOMOUS_DOUBLE_SWIPE_LEFT(Rotation2d.fromDegrees(28), 8.55, Rotation2d.fromDegrees(120.390), new Translation2d(2.853, 6.768)),
-        AUTONOMOUS_DOUBLE_SWIPE_RIGHT(Rotation2d.fromDegrees(28), 8.55, Rotation2d.fromDegrees(-120.390), new Translation2d(2.853, FieldConstants.FIELD_WIDTH_METERS - 6.768)),
-        AUTONOMOUS_BASIC_LEFT(Rotation2d.fromDegrees(23), 7.1, Rotation2d.fromDegrees(180), new Translation2d(1.777, 3.948)),
-        AUTONOMOUS_BASIC_RIGHT(Rotation2d.fromDegrees(23), 7.1, Rotation2d.fromDegrees(180), new Translation2d(1.777, 3.948));
+        IN_FRONT_OF_TOWER(Rotation2d.fromDegrees(25), 4 * 0.8725, Rotation2d.fromDegrees(-177.967), new Translation2d(2.422, 3.948), 1.15),
+        BETWEEN_TOWER_AND_HUB(Rotation2d.fromDegrees(23), 7.1 * 0.8725, Rotation2d.fromDegrees(177.9), new Translation2d(1.777, 3.948), 1.15),
+        RIGHT_TRENCH(Rotation2d.fromDegrees(28), 8.55 * 0.8725, Rotation2d.fromDegrees(-100.108), new Translation2d(3.939, 0.776326), 1.15),
+        LEFT_TRENCH(Rotation2d.fromDegrees(28), 8.55 * 0.8725, Rotation2d.fromDegrees(100.108), new Translation2d(3.939, 7.293), 1.15),
+        RIGHT_OF_TOWER(Rotation2d.fromDegrees(28), 9.1 * 0.8725, Rotation2d.fromDegrees(-157.736), new Translation2d(0.716, 4.827), 1.15),
+        LEFT_OF_TOWER(Rotation2d.fromDegrees(28), 8.95 * 0.8725, Rotation2d.fromDegrees(166.564), new Translation2d(0.949, 2.531), 1.15),
+        BACK_RIGHT(Rotation2d.fromDegrees(35.538), 9.378 * 0.8725, Rotation2d.fromDegrees(-138.946), new Translation2d(0.716, 4.827), 1.15),
+        BACK_LEFT(Rotation2d.fromDegrees(35.538), 9.378 * 0.8725, Rotation2d.fromDegrees(138.946), new Translation2d(0.949, 2.531), 1.15),
+        AUTONOMOUS_DOUBLE_SWIPE_LEFT(Rotation2d.fromDegrees(28), 8.55 * 0.8725, Rotation2d.fromDegrees(120.390), new Translation2d(2.853, 6.768), 1.15),
+        AUTONOMOUS_DOUBLE_SWIPE_RIGHT(Rotation2d.fromDegrees(28), 8.55 * 0.8725, Rotation2d.fromDegrees(-120.390), new Translation2d(2.853, FieldConstants.FIELD_WIDTH_METERS - 6.768), 1.15),
+        AUTONOMOUS_BASIC_LEFT(Rotation2d.fromDegrees(23), 7.1 * 0.8725, Rotation2d.fromDegrees(180), new Translation2d(1.777, 3.948), 1.15),
+        AUTONOMOUS_BASIC_RIGHT(Rotation2d.fromDegrees(23), 7.1 * 0.8725, Rotation2d.fromDegrees(180), new Translation2d(1.777, 3.948), 1.15);
 
         private final Rotation2d targetPitch;
         private final double targetShootingVelocityMetersPerSecond;
+        private final double targetBoostMultiplier;
         private final FlippableRotation2d targetFieldRelativeYaw;
         private final FlippableTranslation2d resetPose;
 
-        FixedShootingPosition(Rotation2d targetPitch, double targetShootingVelocityMetersPerSecond, Rotation2d targetFieldRelativeYaw, Translation2d position) {
+        FixedShootingPosition(Rotation2d targetPitch, double targetShootingVelocityMetersPerSecond, Rotation2d targetFieldRelativeYaw, Translation2d position, double targetBoostMultiplier) {
             this.targetPitch = targetPitch;
             this.targetShootingVelocityMetersPerSecond = targetShootingVelocityMetersPerSecond;
+            this.targetBoostMultiplier = targetBoostMultiplier;
             this.targetFieldRelativeYaw = new FlippableRotation2d(targetFieldRelativeYaw, true);
             this.resetPose = new FlippableTranslation2d(position, true);
         }
