@@ -45,32 +45,34 @@ public class GeneralAutonomousCommands {
     }
 
     public static Command getAutonomousDeliveryCommand() {
-        return ShootingCommands.getShootingCommand().withTimeout(AutonomousConstants.NORMAL_DELIVERY_TIMEOUT);
+        return ShootingCommands.getShootingCommand().withTimeout(AutonomousConstants.DELIVERY_TIMEOUT);
     }
 
     public static Command getAutonomousCollectFromNeutralZoneCommand() {
         return new ConditionalCommand(
                 getCollectCommand(
                         getGoToFirstIntakePathCommand(),
-                        getFirstIntakePathCommand()
+                        getFirstIntakePathCommand(),
+                        AutonomousConstants.FIRST_INTAKE_TIMEOUT
                 ).andThen(new InstantCommand(GeneralAutonomousCommands::setIsIntakeFirstAutoToFalse)),
 
                 getCollectCommand(
                         getGoToSecondIntakePathCommand(),
-                        getSecondIntakePathCommand()
+                        getSecondIntakePathCommand(),
+                        AutonomousConstants.SECOND_INTAKE_TIMEOUT
                 ),
 
                 () -> AutonomousConstants.IS_INTAKE_FIRST_AUTO
         );
     }
 
-    private static Command getCollectCommand(Command goToCommand, Command intakePathCommand) {
+    private static Command getCollectCommand(Command goToCommand, Command intakePathCommand, double timeout) {
         return new SequentialCommandGroup(
                 goToCommand.deadlineFor(IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)),
                 new ParallelCommandGroup(
                         intakePathCommand,
                         IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)
-                ).withTimeout(AutonomousConstants.NORMAL_INTAKE_TIMEOUT)
+                ).withTimeout(timeout)
         );
     }
 
@@ -438,7 +440,7 @@ public class GeneralAutonomousCommands {
         PathPlannerPath path = generatePathToPose(
                 endPose,
                 AutonomousConstants.INTAKE_CONSTRAINTS,
-                AutonomousConstants.END_PATH_VELOCITY,
+                AutonomousConstants.END_INTAKE_PATH_VELOCITY,
                 Flippable.isRedAlliance() ? 0 : 180,
                 rotationTargets,
                 middlePose
@@ -497,7 +499,7 @@ public class GeneralAutonomousCommands {
         PathPlannerPath path = generatePathToPose(
                 endPose,
                 AutonomousConstants.INTAKE_CONSTRAINTS,
-                AutonomousConstants.END_PATH_VELOCITY,
+                AutonomousConstants.END_INTAKE_PATH_VELOCITY,
                 Flippable.isRedAlliance() ? 0 : 180,
                 rotationTargets,
                 middlePose

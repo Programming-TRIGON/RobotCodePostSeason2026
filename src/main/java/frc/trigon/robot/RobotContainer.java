@@ -49,9 +49,9 @@ import java.util.List;
 public class RobotContainer {
     public static final RobotPoseEstimator ROBOT_POSE_ESTIMATOR = new RobotPoseEstimator(
             CameraConstants.BACK_LEFT_APRIL_TAG_CAMERA,
-            CameraConstants.BACK_RIGHT_APRIL_TAG_CAMERA
-//            CameraConstants.SIDE_LEFT_APRIL_TAG_CAMERA,
-//            CameraConstants.SIDE_RIGHT_APRIL_TAG_CAMERA
+            CameraConstants.BACK_RIGHT_APRIL_TAG_CAMERA,
+            CameraConstants.SIDE_LEFT_APRIL_TAG_CAMERA,
+            CameraConstants.SIDE_RIGHT_APRIL_TAG_CAMERA
     );
     public static final Swerve SWERVE = new Swerve();
     public static final Hood HOOD = new Hood();
@@ -130,7 +130,6 @@ public class RobotContainer {
         OperatorConstants.OPEN_INTAKE_DEFAULT_COMMAND.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_INTAKE_DEFAULT_OPEN.set(true)));
         OperatorConstants.CLOSE_INTAKE_DEFAULT_COMMAND.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_INTAKE_DEFAULT_OPEN.set(false)));
 
-        OperatorConstants.TEST.onTrue(GeneralAutonomousCommands.getAutonomousScoreCommand());
         OperatorConstants.SET_INTAKE_DEFAULT_TO_OPEN_TRIGGER.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_INTAKE_DEFAULT_OPEN.set(true)));
         OperatorConstants.SET_INTAKE_DEFAULT_TO_CLOSE_TRIGGER.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_INTAKE_DEFAULT_OPEN.set(false)));
         OperatorConstants.SET_HOPPER_DEFAULT_TO_OPEN_TRIGGER.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_HOPPER_DEFAULT_OPEN.set(true)));
