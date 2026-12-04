@@ -9,9 +9,12 @@ import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.constants.AutonomousConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 
 public class AutonomousGenerator {
+    public static LoggedNetworkBoolean shouldDoFastIntake = new LoggedNetworkBoolean("/SmartDashboard/shouldDoFastAutonomous", false);
+
     public static final LoggedDashboardChooser<AutonomousState>
             FIRST_AUTONOMOUS_CHOOSER = new LoggedDashboardChooser<>("FirstAutonomousChooser", new SendableChooser<>()),
             SECOND_AUTONOMOUS_CHOOSER = new LoggedDashboardChooser<>("SecondAutonomousChooser", new SendableChooser<>()),

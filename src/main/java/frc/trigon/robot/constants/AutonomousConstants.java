@@ -102,14 +102,14 @@ public class AutonomousConstants {
             INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 3 * Math.PI;
 
     private final static double
-            GOTO_INTAKE_MAX_VELOCITY_MPS = 7.0,
-            GOTO_INTAKE_MAX_ACCELERATION_MPSSQ = 5.0,
+            GOTO_INTAKE_MAX_VELOCITY_MPS = 9.0,
+            GOTO_INTAKE_MAX_ACCELERATION_MPSSQ = 7.0,
             GOTO_INTAKE_MAX_ANGULAR_VELOCITY_PER_SEC = 5.0 * Math.PI,
             GOTO_INTAKE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 4.0 * Math.PI;
 
     private final static double
-            SCORE_MAX_VELOCITY_MPS = 7.0,
-            SCORE_MAX_ACCELERATION_MPSSQ = 5.0,
+            SCORE_MAX_VELOCITY_MPS = 9.0,
+            SCORE_MAX_ACCELERATION_MPSSQ = 7.0,
             SCORE_MAX_ANGULAR_VELOCITY_PER_SEC = 5.0 * Math.PI,
             SCORE_MAX_ANGULAR_ACCELERATION_RAD_PER_SEC_SQ = 4.0 * Math.PI;
 
@@ -187,8 +187,10 @@ public class AutonomousConstants {
             SHORT_SCORING_TIMEOUT_SECONDS = 2,
             NORMAL_SCORING_TIMEOUT_SECONDS = 4,
             DELIVERY_TIMEOUT = 4,
-            FIRST_INTAKE_TIMEOUT = 3.5,
-            SECOND_INTAKE_TIMEOUT = 3.7,
+            FIRST_INTAKE_TIMEOUT = 3.4,
+            SECOND_INTAKE_TIMEOUT = 3.6,
+            FAST_FIRST_INTAKE_TIMEOUT = 2.8,
+            FAST_SECOND_INTAKE_TIMEOUT = 3.0,
             AUTONOMOUS_SHOOTING_DURATION_SECONDS = 4;
 
     public static final PathConstraints

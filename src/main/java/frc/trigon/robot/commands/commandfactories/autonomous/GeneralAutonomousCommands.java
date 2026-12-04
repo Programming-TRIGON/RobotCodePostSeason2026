@@ -21,8 +21,6 @@ import java.util.List;
 import java.util.Objects;
 
 public class GeneralAutonomousCommands {
-    public static LoggedNetworkBoolean SHOULD_DO_FAST_AUTONOMOUS = new LoggedNetworkBoolean("/SmartDashboard/shouldDoFastAutonomous", false);
-
     public static Command getAutonomousScoreCommand() {
         return new ConditionalCommand(
                 getScoringCommand(AutonomousConstants.SHORT_SCORING_TIMEOUT_SECONDS).andThen(new InstantCommand(GeneralAutonomousCommands::setIsScoreFirstAutoToFalse)),
@@ -53,13 +51,13 @@ public class GeneralAutonomousCommands {
                 getCollectCommand(
                         getGoToFirstIntakePathCommand(),
                         getFirstIntakePathCommand(),
-                        AutonomousConstants.FIRST_INTAKE_TIMEOUT
+                        AutonomousGenerator.shouldDoFastIntake.get() ? AutonomousConstants.FAST_FIRST_INTAKE_TIMEOUT : AutonomousConstants.FIRST_INTAKE_TIMEOUT
                 ).andThen(new InstantCommand(GeneralAutonomousCommands::setIsIntakeFirstAutoToFalse)),
 
                 getCollectCommand(
                         getGoToSecondIntakePathCommand(),
                         getSecondIntakePathCommand(),
-                        AutonomousConstants.SECOND_INTAKE_TIMEOUT
+                        AutonomousGenerator.shouldDoFastIntake.get() ? AutonomousConstants.FAST_SECOND_INTAKE_TIMEOUT : AutonomousConstants.SECOND_INTAKE_TIMEOUT
                 ),
 
                 () -> AutonomousConstants.IS_INTAKE_FIRST_AUTO
@@ -147,7 +145,7 @@ public class GeneralAutonomousCommands {
         List<RotationTarget> rotationTargets = getScoringRotationTargets(isBetweenWaypoints);
 
         Rotation2d finalScoringRotation = Rotation2d.fromDegrees(
-                SHOULD_DO_FAST_AUTONOMOUS.get() ? 0 : 180
+                AutonomousGenerator.shouldDoFastIntake.get() ? 0 : 180
         );
 
         scoringPose = new Pose2d(scoringPose.getTranslation(), finalScoringRotation);
@@ -233,7 +231,7 @@ public class GeneralAutonomousCommands {
     private static Command getGoToFirstIntakePathCommand() {
         return SwerveCommands.getFollowPathCommand(() -> {
             boolean isRight = FieldConstants.isRight();
-            boolean shouldDoFastAutonomous = SHOULD_DO_FAST_AUTONOMOUS.get();
+            boolean shouldDoFastAutonomous = AutonomousGenerator.shouldDoFastIntake.get();
 
             Pose2d endWaypoint = isRight
                     ? AutonomousConstants.END_LEFT_POSE_FOR_GOTO_FIRST_INTAKE_POSE
@@ -315,7 +313,7 @@ public class GeneralAutonomousCommands {
     private static Command getGoToSecondIntakePathCommand() {
         return SwerveCommands.getFollowPathCommand(() -> {
             boolean isRight = FieldConstants.isRight();
-            boolean shouldDoFastAutonomous = SHOULD_DO_FAST_AUTONOMOUS.get();
+            boolean shouldDoFastAutonomous = AutonomousGenerator.shouldDoFastIntake.get();
 
             Pose2d endWaypoint = isRight
                     ? AutonomousConstants.END_LEFT_POSE_FOR_GOTO_SECOND_INTAKE_POSE
@@ -396,7 +394,7 @@ public class GeneralAutonomousCommands {
 
     private static PathPlannerPath getFirstIntakePath() {
         boolean isRight = FieldConstants.isRight();
-        boolean shouldDoFastAutonomous = SHOULD_DO_FAST_AUTONOMOUS.get();
+        boolean shouldDoFastAutonomous = AutonomousGenerator.shouldDoFastIntake.get();
 
         Pose2d endPose = getAlliancePose(isRight
                 ? AutonomousConstants.FIRST_RIGHT_END_INTAKE_POSE
@@ -455,7 +453,7 @@ public class GeneralAutonomousCommands {
 
     private static PathPlannerPath getSecondIntakePath() {
         boolean isRight = FieldConstants.isRight();
-        boolean shouldDoFastAutonomous = SHOULD_DO_FAST_AUTONOMOUS.get();
+        boolean shouldDoFastAutonomous = AutonomousGenerator.shouldDoFastIntake.get();
 
         Pose2d endPose = getAlliancePose(isRight
                 ? AutonomousConstants.SECOND_RIGHT_END_INTAKE_POSE
@@ -549,7 +547,7 @@ public class GeneralAutonomousCommands {
 
     private static List<RotationTarget> getScoringRotationTargets(boolean isBetweenWaypoints) {
         Rotation2d rotation = Rotation2d.fromDegrees(
-                SHOULD_DO_FAST_AUTONOMOUS.get() ? 0 : 180
+                AutonomousGenerator.shouldDoFastIntake.get() ? 0 : 180
         );
 
         return isBetweenWaypoints
