@@ -22,7 +22,7 @@ public class HopperConstants {
     static final TalonFXMotor MOTOR = new TalonFXMotor(MOTOR_ID, MOTOR_NAME);
 
     static final boolean FOC_ENABLED = true;
-    private static final double GEAR_RATIO = 11.25;
+    private static final double GEAR_RATIO = 20.25;
 
     private static final int MOTOR_AMOUNT = 1;
     private static final DCMotor GEARBOX = DCMotor.getKrakenX44Foc(MOTOR_AMOUNT);
@@ -68,20 +68,25 @@ public class HopperConstants {
     private static void configureMotor() {
         final TalonFXConfiguration config = new TalonFXConfiguration();
 
+        config.Audio.BeepOnBoot = false;
+        config.Audio.BeepOnConfig = false;
+
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         config.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
-        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 50 : 0;
+        config.Slot0.kP = RobotHardwareStats.isSimulation() ? 50 : 60;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0;
-        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0.6 : 0;
-        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0052251 : 0;
-        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 1.0877 : 0;
+        config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0.6 : 0.35;
+        config.Slot0.kS = RobotHardwareStats.isSimulation() ? 0.0052251 : 0.18359375;
+        config.Slot0.kV = RobotHardwareStats.isSimulation() ? 1.0877 : 1.6;
         config.Slot0.kA = RobotHardwareStats.isSimulation() ? 0.026632 : 0;
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.StatorCurrentLimit = 30;
+        config.CurrentLimits.StatorCurrentLimit = 60;
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimit = 30;
 
         config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
         config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Conversions.distanceToRotations(MAXIMUM_LENGTH_METERS, DRUM_DIAMETER_METERS);
@@ -89,22 +94,23 @@ public class HopperConstants {
         config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = Conversions.distanceToRotations(MINIMUM_LENGTH_METERS, DRUM_DIAMETER_METERS);
 
-        config.MotionMagic.MotionMagicCruiseVelocity = RobotHardwareStats.isSimulation() ? 8 : 2;
-        config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 8 : 2;
+        config.MotionMagic.MotionMagicCruiseVelocity = RobotHardwareStats.isSimulation() ? 8 : 5;
+        config.MotionMagic.MotionMagicAcceleration = RobotHardwareStats.isSimulation() ? 8 : 15;
         config.MotionMagic.MotionMagicJerk = config.MotionMagic.MotionMagicAcceleration * 10;
 
         MOTOR.applyConfiguration(config);
         MOTOR.setPhysicsSimulation(SIMULATION);
 
-        MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
-        MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 100);
-        MOTOR.registerSignal(TalonFXSignal.POSITION, 100);
-        MOTOR.registerSignal(TalonFXSignal.VELOCITY, 100);
-        MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 100);
+        MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
+        MOTOR.registerSignal(TalonFXSignal.STATOR_CURRENT, 50);
+        MOTOR.registerSignal(TalonFXSignal.POSITION, 50);
+        MOTOR.registerSignal(TalonFXSignal.VELOCITY, 50);
+        MOTOR.registerSignal(TalonFXSignal.CLOSED_LOOP_REFERENCE, 50);
     }
 
     public enum HopperState {
         OPEN(MAXIMUM_LENGTH_METERS),
+        AGITATE(MAXIMUM_LENGTH_METERS - 0.025),
         CLOSE(MINIMUM_LENGTH_METERS);
 
         public final double targetPositionMeters;

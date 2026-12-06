@@ -10,7 +10,7 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 import java.util.Set;
 
 public class HopperCommands {
-    public static LoggedNetworkBoolean SHOULD_HOPPER_RESET_CLOSED = new LoggedNetworkBoolean("/SmartDashboard/ShouldHopperResetClosed", true);
+    public static LoggedNetworkBoolean SHOULD_HOPPER_RESET_CLOSED = new LoggedNetworkBoolean("/SmartDashboard/ShouldHopperResetClosed", false);
 
     public static Command getDebuggingCommand() {
         return new NetworkTablesCommand(

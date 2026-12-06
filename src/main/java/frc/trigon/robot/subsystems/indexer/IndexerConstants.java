@@ -19,7 +19,7 @@ public class IndexerConstants {
     static final TalonFXSMotor MOTOR = new TalonFXSMotor(MOTOR_ID, MOTOR_NAME);
 
     static final boolean FOC_ENABLED = true;
-    private static final double GEAR_RATIO = 4;
+    private static final double GEAR_RATIO = 3.25;
 
     private static final int MOTOR_AMOUNT = 1;
     private static final DCMotor GEAR_BOX = DCMotor.getMinion(MOTOR_AMOUNT);
@@ -54,22 +54,24 @@ public class IndexerConstants {
         config.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.CurrentLimits.StatorCurrentLimit = 50;
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
         config.CurrentLimits.StatorCurrentLimit = 30;
 
         MOTOR.applyConfiguration(config);
         MOTOR.setPhysicsSimulation(SIMULATION);
 
-        MOTOR.registerSignal(TalonFXSSignal.MOTOR_VOLTAGE, 100);
-        MOTOR.registerSignal(TalonFXSSignal.STATOR_CURRENT, 100);
+        MOTOR.registerSignal(TalonFXSSignal.MOTOR_VOLTAGE, 50);
+        MOTOR.registerSignal(TalonFXSSignal.STATOR_CURRENT, 50);
     }
 
     public enum IndexerState {
-        LOAD_FOR_SHOOTING(2),
-        LOAD_FOR_DELIVERY(2),
+        LOAD_FOR_SHOOTING(8),
+        LOAD_FOR_DELIVERY(8),
         PRELOAD(1),
         AGITATE(1),
-        EJECT_FROM_INTAKE(-2),
-        EJECT_FROM_SHOOTER(2),
+        EJECT_FROM_INTAKE(-6),
+        EJECT_FROM_SHOOTER(8),
         REST(0);
 
         public final double targetVoltage;

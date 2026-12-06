@@ -13,7 +13,7 @@ import frc.trigon.robot.RobotContainer;
 import java.util.Set;
 
 public class IntakeCommands {
-    private static final BooleanEvent IS_STUCK_ON_HOPPER = new BooleanEvent(
+    public static final BooleanEvent IS_STUCK_ON_HOPPER = new BooleanEvent(
             CommandScheduler.getInstance().getActiveButtonLoop(),
             () -> !RobotContainer.INTAKE.atTargetState()
                     && RobotContainer.INTAKE.isIntakeStuckOnHopper()).debounce(0.2);

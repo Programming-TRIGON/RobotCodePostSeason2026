@@ -1,7 +1,9 @@
 package frc.trigon.robot.misc.shootingcalculations;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
+import frc.trigon.robot.subsystems.shooter.ShooterConstants;
 
 public class ShootingMap {
     private static final InterpolatingTreeMap<Double, ShotParameters> HUB_MAP = new InterpolatingTreeMap<>(
@@ -14,31 +16,66 @@ public class ShootingMap {
             ShotParameters::interpolate
     );
 
+    /**
+     * Boost multipliers are kept in their own maps so points can be added without a boost.
+     * The boost is interpolated only between points that have one, and is clamped to the closest boost point outside that range.
+     * If a map has no boost points, {@link ShooterConstants#DEFAULT_BOOST_MULTIPLIER} is used.
+     */
+    private static final InterpolatingDoubleTreeMap
+            HUB_BOOST_MAP = new InterpolatingDoubleTreeMap(),
+            DELIVERY_BOOST_MAP = new InterpolatingDoubleTreeMap();
+
     static {
         addHubPoints();
         addDeliveryPoints();
     }
 
     private static void addHubPoints() {
-        addPoint(HUB_MAP, 4.87760115561, 9.5, Rotation2d.fromDegrees(37), 1.45);
-        addPoint(HUB_MAP, 3.836144086, 8.75, Rotation2d.fromDegrees(28), 1.42);
-        addPoint(HUB_MAP, 2.686144, 8.1, Rotation2d.fromDegrees(25), 1.25);
-        addPoint(HUB_MAP, 2.472544086, 7.7, Rotation2d.fromDegrees(25), 1.18);
-        addPoint(HUB_MAP, 2.041144086, 7.2, Rotation2d.fromDegrees(24), 1.07);
-        addPoint(HUB_MAP, 1.666144086, 6.8, Rotation2d.fromDegrees(22), 1.07);
+    //    addPoint(HUB_MAP, 1.01, 6.4, Rotation2d.fromDegrees(20), 1);
+        addPoint(HUB_MAP, 1.95, 6.6, Rotation2d.fromDegrees(20), 1, 1.05);
+        addPoint(HUB_MAP, 2.31, 7.1, Rotation2d.fromDegrees(20), 1.12, 1.05);
+        addPoint(HUB_MAP, 2.75, 7.7, Rotation2d.fromDegrees(20.5), 1.14, 1.05);
+        addPoint(HUB_MAP, 3.53, 7.9, Rotation2d.fromDegrees(28), 1.21, 1.13);
+        addPoint(HUB_MAP, 4.12, 8.35, Rotation2d.fromDegrees(32), 1.28, 1.15);
+        addPoint(HUB_MAP, 4.79, 8.45, Rotation2d.fromDegrees(40), 1.13, 1.14);
+        addPoint(HUB_MAP,2.2042, 7.2,Rotation2d.fromDegrees(20.1),1.17);
+//        addPoint(HUB_MAP,4.97, 8,Rotation2d.fromDegrees(20.5),1.17);
+
     }
+    //  distance from ball exit point to bumper 0.30 meters
+    //  distance from starting of the hub to the middle 0.59
+    //  0.89 meter total plus
 
     private static void addDeliveryPoints() {
-        addPoint(DELIVERY_MAP, 2.50, 5.2, Rotation2d.fromDegrees(26.5), 0.68);
-        addPoint(DELIVERY_MAP, 3.00, 5.81, Rotation2d.fromDegrees(27), 0.75);
-        addPoint(DELIVERY_MAP, 4.00, 7.03, Rotation2d.fromDegrees(29), 0.92);
-        addPoint(DELIVERY_MAP, 5.00, 8.3, Rotation2d.fromDegrees(31), 1.09);
-        addPoint(DELIVERY_MAP, 6.00, 9.70, Rotation2d.fromDegrees(34), 1.29);
-        addPoint(DELIVERY_MAP, 7.00, 11.46, Rotation2d.fromDegrees(37), 1.51);
+        addPoint(DELIVERY_MAP, 1.00, 2.71, Rotation2d.fromDegrees(37.0), 0.62);
+        addPoint(DELIVERY_MAP, 2.00, 4.20, Rotation2d.fromDegrees(37.0), 0.82);
+        addPoint(DELIVERY_MAP, 3.00, 5.40, Rotation2d.fromDegrees(37.0), 0.98);
+        addPoint(DELIVERY_MAP, 4.50, 6.97, Rotation2d.fromDegrees(37.0), 1.20);
+        addPoint(DELIVERY_MAP, 6.00, 8.40, Rotation2d.fromDegrees(37.0), 1.39);
+        addPoint(DELIVERY_MAP, 7.50, 9.78, Rotation2d.fromDegrees(37.0), 1.56);
+        addPoint(DELIVERY_MAP, 9.00, 11.16, Rotation2d.fromDegrees(37.0), 1.73);
+        addPoint(DELIVERY_MAP, 11.00, 13.02, Rotation2d.fromDegrees(37.0), 1.93);
+        addPoint(DELIVERY_MAP, 14.00, 15.99, Rotation2d.fromDegrees(37.0), 2.23);
+        addPoint(DELIVERY_MAP, 18.00, 20.46, Rotation2d.fromDegrees(37.0), 2.61);
     }
 
+    /**
+     * Adds a point without a boost. The boost at this distance will be interpolated from the points that do have one.
+     */
     private static void addPoint(InterpolatingTreeMap<Double, ShotParameters> map, double distanceMeters, double velocityMetersPerSecond, Rotation2d pitch, double timeOfFlightSeconds) {
         map.put(distanceMeters, new ShotParameters(velocityMetersPerSecond, pitch, timeOfFlightSeconds));
+    }
+
+    /**
+     * Adds a point with a calibrated boost multiplier (the multiplier applied to the shooter velocity at the start of shooting).
+     */
+    private static void addPoint(InterpolatingTreeMap<Double, ShotParameters> map, double distanceMeters, double velocityMetersPerSecond, Rotation2d pitch, double timeOfFlightSeconds, double boostMultiplier) {
+        addPoint(map, distanceMeters, velocityMetersPerSecond, pitch, timeOfFlightSeconds);
+        getBoostMap(map).put(distanceMeters, boostMultiplier);
+    }
+
+    private static InterpolatingDoubleTreeMap getBoostMap(InterpolatingTreeMap<Double, ShotParameters> map) {
+        return map == DELIVERY_MAP ? DELIVERY_BOOST_MAP : HUB_BOOST_MAP;
     }
 
     public static ShotParameters getInterpolatedParameters(double distanceMeters, boolean isDelivery) {
@@ -47,5 +84,10 @@ public class ShootingMap {
         if (activeMap.get(distanceMeters) == null)
             return new ShotParameters(0, new Rotation2d(), 0);
         return activeMap.get(distanceMeters);
+    }
+
+    public static double getInterpolatedBoostMultiplier(double distanceMeters, boolean isDelivery) {
+        final Double boostMultiplier = (isDelivery ? DELIVERY_BOOST_MAP : HUB_BOOST_MAP).get(distanceMeters);
+        return boostMultiplier == null ? ShooterConstants.DEFAULT_BOOST_MULTIPLIER : boostMultiplier;
     }
 }

@@ -2,10 +2,9 @@ package frc.trigon.robot.poseestimation.robotposeestimator;
 
 import com.pathplanner.lib.util.PathPlannerLogging;
 import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
+import edu.wpi.first.math.estimator.PoseEstimator;
 import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -24,13 +23,10 @@ import java.util.Arrays;
 import java.util.Map;
 
 /**
- * A class that estimates the robot's pose using WPILib's {@link SwerveDrivePoseEstimator} and {@link SwerveDriveOdometry}.
- * It also runs an {@link ArcLengthOdometry} next to the regular odometry, so the two can be compared.
- * The arc length odometry is only logged, and isn't used by the pose estimator.
+ * A class that estimates the robot's pose using WPILib's {@link PoseEstimator} with {@link ArcLengthOdometry} as its odometry.
  */
 public class RobotPoseEstimator implements AutoCloseable {
-    private final SwerveDrivePoseEstimator swerveDrivePoseEstimator = createSwerveDrivePoseEstimator();
-    private final SwerveDriveOdometry swerveDriveOdometry = createSwerveDriveOdometry();
+    private final PoseEstimator<SwerveModulePosition[]> poseEstimator = createPoseEstimator();
     private final ArcLengthOdometry arcLengthOdometry = createArcLengthOdometry();
     private final Field2d field = new Field2d();
     private final AprilTagCamera[] aprilTagCameras;
@@ -83,9 +79,8 @@ public class RobotPoseEstimator implements AutoCloseable {
 
     public void resetHeading() {
         final Rotation2d resetRotation = Flippable.isRedAlliance() ? Rotation2d.k180deg : Rotation2d.kZero;
-        swerveDrivePoseEstimator.resetRotation(resetRotation);
+        poseEstimator.resetRotation(resetRotation);
         final Pose2d resetOdometryPose = new Pose2d(getEstimatedRobotPose().getTranslation(), resetRotation);
-        swerveDriveOdometry.resetPose(resetOdometryPose);
         arcLengthOdometry.resetPose(resetOdometryPose);
     }
 
@@ -97,8 +92,7 @@ public class RobotPoseEstimator implements AutoCloseable {
     public void resetPose(Pose2d newPose) {
 //        RobotContainer.SWERVE.setHeading(newPose.getRotation());
 
-        swerveDrivePoseEstimator.resetPose(newPose);
-        swerveDriveOdometry.resetPose(newPose);
+        poseEstimator.resetPose(newPose);
         arcLengthOdometry.resetPose(newPose);
         if (shouldUseRelativeRobotPoseSource)
             relativeRobotPoseSource.resetOffset(newPose);
@@ -106,7 +100,6 @@ public class RobotPoseEstimator implements AutoCloseable {
 
     public void resetOdometry() {
         final Pose2d estimatedRobotPose = getEstimatedRobotPose();
-        swerveDriveOdometry.resetPose(estimatedRobotPose);
         arcLengthOdometry.resetPose(estimatedRobotPose);
     }
 
@@ -115,33 +108,15 @@ public class RobotPoseEstimator implements AutoCloseable {
      */
     @AutoLogOutput(key = "Poses/Robot/PoseEstimator/EstimatedRobotPose")
     public Pose2d getEstimatedRobotPose() {
-        return swerveDrivePoseEstimator.getEstimatedPosition();
+        return poseEstimator.getEstimatedPosition();
     }
 
     /**
-     * @return the regular (WPILib) odometry's estimated pose of the robot, relative to the blue alliance's driver station right corner
+     * @return the odometry's estimated pose of the robot (without vision), relative to the blue alliance's driver station right corner
      */
     @AutoLogOutput(key = "Poses/Robot/PoseEstimator/EstimatedOdometryPose")
     public Pose2d getEstimatedOdometryPose() {
-        return swerveDriveOdometry.getPoseMeters();
-    }
-
-    /**
-     * Used for comparing the arc length odometry against the regular odometry. Not used by the pose estimator.
-     *
-     * @return the arc length odometry's estimated pose of the robot, relative to the blue alliance's driver station right corner
-     */
-    @AutoLogOutput(key = "Poses/Robot/PoseEstimator/EstimatedArcLengthOdometryPose")
-    public Pose2d getEstimatedArcLengthOdometryPose() {
         return arcLengthOdometry.getPoseMeters();
-    }
-
-    /**
-     * @return the distance between the arc length odometry pose and the regular odometry pose, in meters
-     */
-    @AutoLogOutput(key = "Poses/Robot/PoseEstimator/ArcLengthToRegularOdometryDistanceMeters")
-    public double getArcLengthToRegularOdometryDistanceMeters() {
-        return getEstimatedArcLengthOdometryPose().getTranslation().getDistance(getEstimatedOdometryPose().getTranslation());
     }
 
     public boolean hasUpdateFromCameras() {
@@ -152,15 +127,14 @@ public class RobotPoseEstimator implements AutoCloseable {
      * Updates the pose estimator with the given swerve wheel positions and gyro rotations.
      * This function accepts an array of swerve wheel positions and an array of gyro rotations because the odometry can be updated at a faster rate than the main loop (which is 50 hertz).
      * This means you could have a couple of odometry updates per main loop, and you would want to update the pose estimator with all of them.
-     * Both the regular odometry and the arc length odometry are updated with every sample.
+     * The pose estimator updates its own arc length odometry, and the separate logging odometry is updated with the same samples.
      *
      * @param swerveWheelPositions the swerve wheel positions accumulated since the last update
      * @param gyroRotations        the gyro rotations accumulated since the last update
      */
     public void updatePoseEstimatorOdometry(SwerveModulePosition[][] swerveWheelPositions, Rotation2d[] gyroRotations, double[] timestamps) {
         for (int i = 0; i < swerveWheelPositions.length; i++) {
-            swerveDrivePoseEstimator.updateWithTime(timestamps[i], gyroRotations[i], swerveWheelPositions[i]);
-            swerveDriveOdometry.update(gyroRotations[i], swerveWheelPositions[i]);
+            poseEstimator.updateWithTime(timestamps[i], gyroRotations[i], swerveWheelPositions[i]);
             arcLengthOdometry.update(gyroRotations[i], swerveWheelPositions[i]);
         }
     }
@@ -173,7 +147,7 @@ public class RobotPoseEstimator implements AutoCloseable {
      * @return the robot's estimated pose at the timestamp
      */
     public Pose2d samplePoseAtTimestamp(double timestamp) {
-        return swerveDrivePoseEstimator.sampleAt(timestamp).orElse(null);
+        return poseEstimator.sampleAt(timestamp).orElse(null);
     }
 
     /**
@@ -231,7 +205,7 @@ public class RobotPoseEstimator implements AutoCloseable {
         relativeRobotPoseSource.update();
 
         if (relativeRobotPoseSource.hasNewResult()) {
-            swerveDrivePoseEstimator.addVisionMeasurement(
+            poseEstimator.addVisionMeasurement(
                     relativeRobotPoseSource.getEstimatedRobotPose(),
                     relativeRobotPoseSource.getLatestResultTimestampSeconds(),
                     RelativeRobotPoseSourceConstants.STANDARD_DEVIATIONS.toMatrix()
@@ -246,7 +220,7 @@ public class RobotPoseEstimator implements AutoCloseable {
         sortCamerasByLatestResultTimestamp(newResultCameras);
 
         for (AprilTagCamera aprilTagCamera : newResultCameras) {
-            swerveDrivePoseEstimator.addVisionMeasurement(
+            poseEstimator.addVisionMeasurement(
                     aprilTagCamera.getEstimatedRobotPose(),
                     aprilTagCamera.getLatestResultTimestampSeconds(),
                     aprilTagCamera.getCurrentStandardDeviations().toMatrix()
@@ -286,14 +260,6 @@ public class RobotPoseEstimator implements AutoCloseable {
         QuickSortHandler.sort(aprilTagCameras, AprilTagCamera::getLatestResultTimestampSeconds);
     }
 
-    private SwerveDriveOdometry createSwerveDriveOdometry() {
-        return new SwerveDriveOdometry(
-                SwerveConstants.KINEMATICS,
-                new Rotation2d(),
-                createEmptySwerveModulePositions()
-        );
-    }
-
     private ArcLengthOdometry createArcLengthOdometry() {
         return new ArcLengthOdometry(
                 SwerveConstants.KINEMATICS,
@@ -302,12 +268,10 @@ public class RobotPoseEstimator implements AutoCloseable {
         );
     }
 
-    private SwerveDrivePoseEstimator createSwerveDrivePoseEstimator() {
-        return new SwerveDrivePoseEstimator(
+    private PoseEstimator<SwerveModulePosition[]> createPoseEstimator() {
+        return new PoseEstimator<>(
                 SwerveConstants.KINEMATICS,
-                new Rotation2d(),
-                createEmptySwerveModulePositions(),
-                new Pose2d(),
+                createArcLengthOdometry(),
                 RobotPoseEstimatorConstants.ODOMETRY_STANDARD_DEVIATIONS.toMatrix(),
                 VecBuilder.fill(0, 0, 0)
         );

@@ -60,6 +60,7 @@ public class Hopper extends MotorSubsystem {
     public void updatePeriodically() {
         motor.update();
         Logger.recordOutput("Hopper/TargetState", targetState.name());
+        Logger.recordOutput("Hopper/TargetStatePositionMeters", targetState.targetPositionMeters);
     }
 
     @Override

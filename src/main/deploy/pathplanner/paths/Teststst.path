@@ -3,32 +3,37 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 6.2580500894454385,
-        "y": 5.892808586762076
+        "x": 7.0,
+        "y": 1.3
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.923291592128802,
-        "y": 6.704078711985688
+        "x": 7.0,
+        "y": 1.602
       },
       "isLocked": false,
-      "linkedName": "ScatterHalf2"
+      "linkedName": null
     },
     {
       "anchor": {
-        "x": 8.286225402504472,
-        "y": 6.736529516994633
+        "x": 7.0,
+        "y": 6.903520833333333
       },
       "prevControl": {
-        "x": 7.286225402504472,
-        "y": 6.736529516994633
+        "x": 7.0,
+        "y": 7.238520833333333
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "ScatterHalf1"
+      "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.522821576763485,
+      "rotationDegrees": 90.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -41,14 +46,14 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 1.0,
-    "rotation": -76.37300514010859
+    "velocity": 0,
+    "rotation": 90.0
   },
   "reversed": false,
-  "folder": "Scatter one side",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -94.51398845800124
+    "rotation": 90.63659357596335
   },
   "useDefaultConstraints": true
-}
+}}

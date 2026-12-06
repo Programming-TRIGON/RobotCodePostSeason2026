@@ -123,14 +123,18 @@ public class ShootingCalculations {
         }
 
         final Rotation2d targetYaw = virtualTarget.minus(shooterExitFieldPosition).getAngle().rotateBy(Rotation2d.k180deg);
+        final double distanceToVirtualTarget = shooterExitFieldPosition.getDistance(virtualTarget);
+        final double boostMultiplier = ShootingMap.getInterpolatedBoostMultiplier(distanceToVirtualTarget, currentTargetShootingLocation.isDelivery);
 
-        Logger.recordOutput("ShootingCalculations/DistanceToVirtualTarget", shooterExitFieldPosition.getDistance(virtualTarget));
+        Logger.recordOutput("ShootingCalculations/DistanceToVirtualTarget", distanceToVirtualTarget);
         Logger.recordOutput("ShootingCalculations/InterpolatedTimeOfFlight", parameters.timeOfFlight());
+        Logger.recordOutput("ShootingCalculations/InterpolatedBoostMultiplier", boostMultiplier);
 
         return new ShootingState(
                 targetYaw,
                 parameters.pitch(),
-                parameters.velocity()
+                parameters.velocity(),
+                boostMultiplier
         );
     }
 

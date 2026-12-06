@@ -26,7 +26,7 @@ public class SwerveModule {
     private final VelocityVoltage driveVelocityRequest = new VelocityVoltage(0).withUpdateFreqHz(SwerveModuleConstants.DRIVE_VELOCITY_REQUEST_UPDATE_FREQUENCY_HERTZ).withEnableFOC(SwerveModuleConstants.ENABLE_FOC);
     private final VoltageOut driveVoltageRequest = new VoltageOut(0).withEnableFOC(SwerveModuleConstants.ENABLE_FOC);
     private final double wheelDiameter;
-    private boolean shouldDriveMotorUseClosedLoop = true;
+    private boolean shouldDriveMotorUseClosedLoop = false;
     private SwerveModuleState targetState = new SwerveModuleState();
     private double[]
             latestOdometryDrivePositions,
@@ -198,9 +198,9 @@ public class SwerveModule {
         driveMotor.applyConfiguration(SwerveModuleConstants.generateDriveMotorConfiguration());
         driveMotor.setPhysicsSimulation(SwerveModuleConstants.createDriveMotorSimulation());
 
-        driveMotor.registerSignal(TalonFXSignal.VELOCITY, 100);
-        driveMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 100);
-        driveMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
+        driveMotor.registerSignal(TalonFXSignal.VELOCITY, 50);
+        driveMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 50);
+        driveMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
         driveMotor.registerThreadedSignal(TalonFXSignal.POSITION, RobotPoseEstimatorConstants.ODOMETRY_FREQUENCY_HERTZ);
     }
 
@@ -208,9 +208,9 @@ public class SwerveModule {
         steerMotor.applyConfiguration(SwerveModuleConstants.generateSteerMotorConfiguration(steerMotor.getID()));
         steerMotor.setPhysicsSimulation(SwerveModuleConstants.createSteerMotorSimulation());
 
-        steerMotor.registerSignal(TalonFXSignal.VELOCITY, 100);
-        steerMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 100);
-        steerMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 100);
+        steerMotor.registerSignal(TalonFXSignal.VELOCITY, 50);
+        steerMotor.registerSignal(TalonFXSignal.TORQUE_CURRENT, 50);
+        steerMotor.registerSignal(TalonFXSignal.MOTOR_VOLTAGE, 50);
         steerMotor.registerThreadedSignal(TalonFXSignal.POSITION, RobotPoseEstimatorConstants.ODOMETRY_FREQUENCY_HERTZ);
     }
 
