@@ -104,11 +104,6 @@ public class Intake extends MotorSubsystem {
         return Math.abs(angle.minus(getCurrentAngle()).getDegrees()) < IntakeConstants.ANGLE_TOLERANCE.getDegrees();
     }
 
-    void releaseIntakeAndAssist() {
-        setTargetVoltage(IntakeConstants.IntakeState.ASSIST_OPEN.targetVoltage);
-        masterAngleMotor.stopMotor();
-    }
-
     void setTargetState(IntakeConstants.IntakeState targetState) {
         this.targetState = targetState;
         setTargetState(targetState.targetVoltage, targetState.targetAngle, targetState.speedScalar);
