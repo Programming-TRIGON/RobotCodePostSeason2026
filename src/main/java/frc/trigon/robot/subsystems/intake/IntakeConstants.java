@@ -69,7 +69,7 @@ public class IntakeConstants {
             INTAKE_LENGTH_METERS = 0.369,
             INTAKE_MASS_KILOGRAMS = 3.2;
     static final Rotation2d
-            MINIMUM_ANGLE = Rotation2d.fromDegrees(5),
+            MINIMUM_ANGLE = Rotation2d.fromDegrees(3.67),
             MAXIMUM_ANGLE = Rotation2d.fromDegrees(140);
     private static final boolean SHOULD_ARM_SIMULATE_GRAVITY = true;
     private static final double INTAKE_MOTOR_MOMENT_OF_INERTIA = 0.003;
@@ -117,7 +117,7 @@ public class IntakeConstants {
     static final double INTAKE_ASSIST_CURRENT_THRESHOLD = 18;
     static final Rotation2d
             MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
-            MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(45);//TODO: Find angle
+            MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(32);//TODO: Find angle
 
     static {
         configureMasterAngleMotor();

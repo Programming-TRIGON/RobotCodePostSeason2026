@@ -114,8 +114,8 @@ public class LoaderConstants {
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
         config.CurrentLimits.StatorCurrentLimit = 50;
-        config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 35;
+//        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+//        config.CurrentLimits.SupplyCurrentLimit = 35;
 
         FOLLOWER_MOTOR.applyConfiguration(config);
         FOLLOWER_MOTOR.setPhysicsSimulation(SIMULATION);

@@ -78,7 +78,7 @@ public class RobotContainer {
     private void configureBindings() {
         bindDefaultCommands();
         bindControllerCommands();
-        bindRumbleTrigger();
+       // bindRumbleTrigger();
     }
 
     private void bindDefaultCommands() {
@@ -131,20 +131,20 @@ public class RobotContainer {
         OperatorConstants.SET_HOPPER_DEFAULT_TO_CLOSE_TRIGGER.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_HOPPER_DEFAULT_OPEN.set(false)));
     }
 
-    private void bindRumbleTrigger() {
-        final CommandScheduler commandScheduler = CommandScheduler.getInstance();
-        final Command rumbleCommand = OperatorCommands.getRumbleCommands();
-
-        final Runnable rumbleCommandScheduler = () -> {
-            final boolean shouldRumble = OperatorConstants.RUMBLE_TRIGGER.getAsBoolean();
-            if (shouldRumble && !rumbleCommand.isScheduled())
-                commandScheduler.schedule(rumbleCommand);
-            else if (!shouldRumble && rumbleCommand.isScheduled())
-                rumbleCommand.cancel();
-        };
-
-        CommandScheduler.getInstance().getDefaultButtonLoop().bind(rumbleCommandScheduler);
-    }
+//    private void bindRumbleTrigger() {
+//        final CommandScheduler commandScheduler = CommandScheduler.getInstance();
+//        final Command rumbleCommand = OperatorCommands.getRumbleCommands();
+//
+//        final Runnable rumbleCommandScheduler = () -> {
+//            final boolean shouldRumble = OperatorConstants.RUMBLE_TRIGGER.getAsBoolean();
+//            if (shouldRumble && !rumbleCommand.isScheduled())
+//                commandScheduler.schedule(rumbleCommand);
+//            else if (!shouldRumble && rumbleCommand.isScheduled())
+//                rumbleCommand.cancel();
+//        };
+//
+//        CommandScheduler.getInstance().getDefaultButtonLoop().bind(rumbleCommandScheduler);
+//    }
 
     private void configureSysIDBindings(MotorSubsystem subsystem) {
         OperatorConstants.FORWARD_QUASISTATIC_CHARACTERIZATION_TRIGGER.whileTrue(subsystem.getQuasistaticCharacterizationCommand(SysIdRoutine.Direction.kForward));

@@ -34,15 +34,12 @@ public class ShootingMap {
     //    addPoint(HUB_MAP, 1.01, 6.4, Rotation2d.fromDegrees(20), 1);
         addPoint(HUB_MAP, 1.95, 6.6, Rotation2d.fromDegrees(20), 1, 1.05);
         addPoint(HUB_MAP, 2.31, 7.1, Rotation2d.fromDegrees(20), 1.12, 1.05);
-        addPoint(HUB_MAP, 1.86 + 0.89, 7.7, Rotation2d.fromDegrees(20.5), 1.14, 1.05);
-        //addPoint(HUB_MAP, 2.84, 7.7, Rotation2d.fromDegrees(20), 1, 1.05); finish this one
-        addPoint(HUB_MAP, 3.53, 8.38, Rotation2d.fromDegrees(21), 1.30, 1.165);
-        addPoint(HUB_MAP, 4.41, 8.85, Rotation2d.fromDegrees(24), 1.5, 1.35);
-
-//        addPoint(HUB_MAP,2.2042, 7.2,Rotation2d.fromDegrees(20.1),1.17);
+        addPoint(HUB_MAP, 2.75, 7.7, Rotation2d.fromDegrees(20.5), 1.14, 1.05);
+        addPoint(HUB_MAP, 3.53, 7.9, Rotation2d.fromDegrees(28), 1.21, 1.13);
+        addPoint(HUB_MAP, 4.12, 8.35, Rotation2d.fromDegrees(32), 1.28, 1.15);
+        addPoint(HUB_MAP, 4.79, 8.45, Rotation2d.fromDegrees(40), 1.13, 1.14);
+        addPoint(HUB_MAP,2.2042, 7.2,Rotation2d.fromDegrees(20.1),1.17);
 //        addPoint(HUB_MAP,2.7842, 7.9,Rotation2d.fromDegrees(20.5),1.17);
-
-//        addPoint(HUB_MAP,4.9442, 9.4,Rotation2d.fromDegrees(35),1.18);
 
     }
     //  distance from ball exit point to bumper 0.30 meters
