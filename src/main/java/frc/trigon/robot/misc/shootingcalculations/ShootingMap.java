@@ -47,16 +47,19 @@ public class ShootingMap {
     //  0.89 meter total plus
 
     private static void addDeliveryPoints() {
-        addPoint(DELIVERY_MAP, 1.00, 2.71, Rotation2d.fromDegrees(37.0), 0.62);
-        addPoint(DELIVERY_MAP, 2.00, 4.20, Rotation2d.fromDegrees(37.0), 0.82);
-        addPoint(DELIVERY_MAP, 3.00, 5.40, Rotation2d.fromDegrees(37.0), 0.98);
-        addPoint(DELIVERY_MAP, 4.50, 6.97, Rotation2d.fromDegrees(37.0), 1.20);
-        addPoint(DELIVERY_MAP, 6.00, 8.40, Rotation2d.fromDegrees(37.0), 1.39);
-        addPoint(DELIVERY_MAP, 7.50, 9.78, Rotation2d.fromDegrees(37.0), 1.56);
-        addPoint(DELIVERY_MAP, 9.00, 11.16, Rotation2d.fromDegrees(37.0), 1.73);
-        addPoint(DELIVERY_MAP, 11.00, 13.02, Rotation2d.fromDegrees(37.0), 1.93);
-        addPoint(DELIVERY_MAP, 14.00, 15.99, Rotation2d.fromDegrees(37.0), 2.23);
-        addPoint(DELIVERY_MAP, 18.00, 20.46, Rotation2d.fromDegrees(37.0), 2.61);
+        addPoint(DELIVERY_MAP, 1.00, 3.85, Rotation2d.fromDegrees(20.0), 0.80, 1.1);
+        addPoint(DELIVERY_MAP, 1.75, 4.95, Rotation2d.fromDegrees(23.0), 0.97, 1.1);
+        addPoint(DELIVERY_MAP, 2.50, 5.74, Rotation2d.fromDegrees(26.0), 1.07, 1.1);
+        addPoint(DELIVERY_MAP, 3.25, 6.37, Rotation2d.fromDegrees(29.0), 1.14, 1.1);
+        addPoint(DELIVERY_MAP, 4.00, 6.92, Rotation2d.fromDegrees(32.0), 1.19, 1.1);
+        addPoint(DELIVERY_MAP, 4.75, 7.43, Rotation2d.fromDegrees(35.0), 1.23, 1.1);
+        addPoint(DELIVERY_MAP, 5.50, 7.91, Rotation2d.fromDegrees(38.0), 1.25, 1.1);
+        addPoint(DELIVERY_MAP, 6.25, 8.42, Rotation2d.fromDegrees(40.0), 1.29, 1.1);
+        addPoint(DELIVERY_MAP, 7.00, 8.99, Rotation2d.fromDegrees(40.0), 1.37, 1.1);
+        addPoint(DELIVERY_MAP, 7.61, 9.45, Rotation2d.fromDegrees(40.0), 1.43, 1.1);
+        addPoint(DELIVERY_MAP, 9.50, 9.45, Rotation2d.fromDegrees(40.0), 1.43, 1.1);
+        addPoint(DELIVERY_MAP, 11.50, 9.45, Rotation2d.fromDegrees(40.0), 1.43, 1.1);
+        addPoint(DELIVERY_MAP, 14.00, 9.45, Rotation2d.fromDegrees(40.0), 1.43, 1.1);
     }
 
     /**
