@@ -303,13 +303,16 @@ public class ShootingCommands {
     }
 
     private static Command getLoadForShootingCommand(BooleanSupplier isDelivery) {
-        return new ParallelCommandGroup(
-                GeneralCommands.getContinuousConditionalCommand(
+        return GeneralCommands.getContinuousConditionalCommand(
+                new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
-                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
-                        isDelivery
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
                 ),
-                LoaderCommands.getAimForShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetShootingVelocityMetersPerSecond())
+                new ParallelCommandGroup(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+                ),
+                isDelivery
         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
     }
 
@@ -317,13 +320,13 @@ public class ShootingCommands {
         return new ConditionalCommand(
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
-                        LoaderCommands.getAimForShootingCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND)
-                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
+//                        LoaderCommands.getAimForShootingCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND)
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
                 ),
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
-                        LoaderCommands.getAimForShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond)
-                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+//                        LoaderCommands.getAimForShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond)
+                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
                 ),
                 () -> isDelivery
         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
@@ -345,7 +348,7 @@ public class ShootingCommands {
         return GeneralCommands.getContinuousConditionalCommand(
                 GeneralCommands.getFieldRelativeDriveCommand(),
                 getAimSwerveCommand(rotationSupplier),
-                () -> SHOULD_OVERRIDE_SWERVE_AIM.getAsBoolean()
+                SHOULD_OVERRIDE_SWERVE_AIM
         );
     }
 
