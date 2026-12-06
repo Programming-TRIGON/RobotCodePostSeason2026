@@ -8,6 +8,7 @@ import frc.trigon.robot.commands.commandfactories.GeneralCommands;
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 public class HopperCommands {
     public static LoggedNetworkBoolean SHOULD_HOPPER_RESET_CLOSED = new LoggedNetworkBoolean("/SmartDashboard/ShouldHopperResetClosed", false);
@@ -29,7 +30,7 @@ public class HopperCommands {
         );
     }
 
-    public static Command getResetHopperPositionCommand() {
+    public static Command getResetHopperPositionCommand(BooleanSupplier shouldResetInwards) {
         return GeneralCommands.getContinuousConditionalCommand(
                 new StartEndCommand(
                         () -> RobotContainer.HOPPER.sysIDDrive(HopperConstants.RESET_CLOSED_POSITION_VOLTAGE),
@@ -41,7 +42,7 @@ public class HopperCommands {
                         () -> RobotContainer.HOPPER.restPosition(HopperConstants.RESET_OPEN_POSITION_METERS),
                         RobotContainer.HOPPER
                 ),
-                SHOULD_HOPPER_RESET_CLOSED
+                shouldResetInwards
         ).ignoringDisable(true);
     }
 }
