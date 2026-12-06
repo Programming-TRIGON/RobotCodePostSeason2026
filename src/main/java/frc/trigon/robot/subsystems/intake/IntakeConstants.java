@@ -118,8 +118,7 @@ public class IntakeConstants {
     static final Rotation2d
             MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
             MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(32);//TODO: Find angle
-    static final double STUCK_ON_HOPPER_PAUSE_SECONDS = 0.3;
-    
+
     static {
         configureMasterAngleMotor();
         configureFollowerAngleMotor();

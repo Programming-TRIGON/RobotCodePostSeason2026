@@ -44,7 +44,7 @@ public class IntakeCommands {
     public static Command getSafeSetTargetStateCommand(IntakeConstants.IntakeState targetState) {
         return new SequentialCommandGroup(
                 getSetTargetStateCommand(targetState).until(() -> IS_STUCK_ON_HOPPER.getAsBoolean() && targetState.targetAngle.equals(IntakeConstants.MINIMUM_ANGLE)),
-                getStuckOnHopperPauseCommand()
+                getSetTargetStateCommand(IntakeConstants.IntakeState.ASSIST_OPEN).until(RobotContainer.INTAKE::atTargetState)
         ).repeatedly();
     }
 
@@ -63,13 +63,5 @@ public class IntakeCommands {
                 0.5,
                 RobotContainer.INTAKE
         );
-    }
-
-    private static Command getStuckOnHopperPauseCommand() {
-        return new StartEndCommand(
-                RobotContainer.INTAKE::releaseIntakeAndAssist,
-                RobotContainer.INTAKE::stop,
-                RobotContainer.INTAKE
-        ).withTimeout(IntakeConstants.STUCK_ON_HOPPER_PAUSE_SECONDS);
     }
 }
