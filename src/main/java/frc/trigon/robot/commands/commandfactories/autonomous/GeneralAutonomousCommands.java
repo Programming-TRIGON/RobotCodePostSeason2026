@@ -14,7 +14,6 @@ import frc.trigon.robot.subsystems.intake.IntakeCommands;
 import frc.trigon.robot.subsystems.intake.IntakeConstants;
 import frc.trigon.robot.subsystems.swerve.SwerveCommands;
 import org.littletonrobotics.junction.Logger;
-import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 import java.util.Arrays;
 import java.util.List;
@@ -32,10 +31,9 @@ public class GeneralAutonomousCommands {
     private static Command getScoringCommand(double timeout) {
         return new ConditionalCommand(
                 getScoringInsideAllianceZoneCommand(timeout),
-
                 new SequentialCommandGroup(
                         SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getScoringOutsideAllianceZonePath),
-                        ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout)
+                        getAutonomousShootAtHubCommand().withTimeout(timeout)
                 ),
 
                 FieldConstants::isRobotInAllianceZone
@@ -66,7 +64,7 @@ public class GeneralAutonomousCommands {
 
     private static Command getCollectCommand(Command goToCommand, Command intakePathCommand, double timeout) {
         return new SequentialCommandGroup(
-                goToCommand.deadlineFor(IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)),
+                goToCommand,
                 new ParallelCommandGroup(
                         intakePathCommand,
                         IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.POWERED_OPEN)
@@ -169,10 +167,10 @@ public class GeneralAutonomousCommands {
         return new ConditionalCommand(
                 new SequentialCommandGroup(
                         SwerveCommands.getFollowPathCommand(GeneralAutonomousCommands::getFixedScoringPath),
-                        ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout)
+                        getAutonomousShootAtHubCommand().withTimeout(timeout)
                 ),
 
-                ShootingCommands.getAutonomousShootingAtHubCommand().withTimeout(timeout),
+                getAutonomousShootAtHubCommand().withTimeout(timeout),
 
                 GeneralAutonomousCommands::isRobotAboutToHitWallWhileScoring
         );
@@ -555,6 +553,13 @@ public class GeneralAutonomousCommands {
                 : List.of(
                 new RotationTarget(1.0, rotation),
                 new RotationTarget(2.0, rotation)
+        );
+    }
+
+    private static Command getAutonomousShootAtHubCommand() {
+        return new ParallelCommandGroup(
+                ShootingCommands.getAutonomousShootingAtHubCommand(),
+                new WaitCommand(3).andThen(IntakeCommands.getSetTargetStateCommand(IntakeConstants.IntakeState.CLOSE))
         );
     }
 }

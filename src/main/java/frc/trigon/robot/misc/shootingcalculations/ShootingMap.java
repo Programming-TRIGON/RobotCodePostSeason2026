@@ -39,7 +39,7 @@ public class ShootingMap {
         addPoint(HUB_MAP, 4.12, 8.35, Rotation2d.fromDegrees(32), 1.28, 1.15);
         addPoint(HUB_MAP, 4.79, 8.45, Rotation2d.fromDegrees(40), 1.13, 1.14);
         addPoint(HUB_MAP,2.2042, 7.2,Rotation2d.fromDegrees(20.1),1.17);
-//        addPoint(HUB_MAP,2.7842, 7.9,Rotation2d.fromDegrees(20.5),1.17);
+//        addPoint(HUB_MAP,4.97, 8,Rotation2d.fromDegrees(20.5),1.17);
 
     }
     //  distance from ball exit point to bumper 0.30 meters
