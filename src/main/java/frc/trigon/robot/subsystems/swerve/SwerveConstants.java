@@ -51,6 +51,11 @@ public class SwerveConstants {
             ROTATION_TOLERANCE_DEGREES = 1.5,
             TRANSLATION_VELOCITY_TOLERANCE = 0.15,
             ROTATION_VELOCITY_TOLERANCE = 0.3;
+    /**
+     * When the swerve is locked while shooting, it stays locked until the robot is pushed further than this off the target angle. Then it re-aims.
+     * Must be bigger than ROTATION_TOLERANCE_DEGREES so the lock doesn't flicker.
+     */
+    public static final double SHOOTING_LOCK_RELEASE_ROTATION_TOLERANCE_DEGREES = 4;
     static final double
             DRIVE_NEUTRAL_DEADBAND = 0.2,
             ROTATION_NEUTRAL_DEADBAND = 0.2;

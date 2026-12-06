@@ -39,6 +39,7 @@ import java.util.function.Supplier;
 public class ShootingCommands {
     private static final ShootingCalculations SHOOTING_CALCULATIONS = ShootingCalculations.getInstance();
     private static FixedShootingPosition TARGET_FIXED_SHOOTING_AT_HUB_STATE = FixedShootingPosition.LEFT_TRENCH;
+    private static boolean IS_SWERVE_LOCKED_WHILE_SHOOTING = false;
     public static final LoggedNetworkBoolean SHOULD_OVERRIDE_GAME_DATA = new LoggedNetworkBoolean("/SmartDashboard/MatchTracker/IsGameDataOverridden", false);
     public static final LoggedNetworkBoolean SHOULD_OVERRIDE_SWERVE_AIM = new LoggedNetworkBoolean("/SmartDashboard/IsSwerveAimOverridden", false);
     public static final LoggedNetworkBoolean SHOULD_OVERRIDE_FIXED_SHOOTING_SWERVE_AIM = new LoggedNetworkBoolean("/SmartDashboard/IsFixedSwerveAimOverridden", true);
@@ -112,17 +113,56 @@ public class ShootingCommands {
         );
     }
 
-    private static Command getSafeSwerveWhileShootingCommand(Supplier<Rotation2d> rotation2dSupplier) {
+    /**
+     * Aims the swerve at the target while shooting, and locks the wheels in an X formation once the robot is aimed and the driver isn't trying to move.
+     * This prevents defense from pushing the robot while it's shooting.
+     * The lock is released when the driver moves the left stick, when the swerve aim override is enabled,
+     * or when the robot is no longer at the target angle (the same check used to decide if we're ready to shoot), in which case it re-aims and locks again.
+     *
+     * @param targetFieldRelativeYawSupplier the target field relative yaw to aim at
+     * @return the command
+     */
+    private static Command getSafeSwerveWhileShootingCommand(Supplier<Rotation2d> targetFieldRelativeYawSupplier) {
         return GeneralCommands.getContinuousConditionalCommand(
                 SwerveCommands.getLockSwerveCommand(),
-                getAimSwerveWithOverrideCommand(rotation2dSupplier),
-                ShootingCommands::shouldLockSwerve
+                getAimSwerveWithOverrideCommand(targetFieldRelativeYawSupplier),
+                () -> shouldLockSwerve(targetFieldRelativeYawSupplier)
+        ).beforeStarting(
+                () -> IS_SWERVE_LOCKED_WHILE_SHOOTING = false
+        ).finallyDo(
+                () -> IS_SWERVE_LOCKED_WHILE_SHOOTING = false
         );
     }
 
-    private static boolean shouldLockSwerve() {
-        return false;
-//        return OperatorConstants.DRIVER_CONTROLLER.getLeftY() == 0 && OperatorConstants.DRIVER_CONTROLLER.getLeftX() == 0 && !RobotContainer.SWERVE.isMoving() && RobotContainer.SWERVE.atAngle(new FlippableRotation2d( SHOOTING_CALCULATIONS.getTargetShootingState().targetFieldRelativeYaw(), false));
+    /**
+     * Updates and returns whether the swerve should be locked while shooting.
+     * The robot must be still to start locking, but once locked, being pushed doesn't release the lock unless it knocks the robot off the target angle.
+     * The angle check is the same one used by {@link #isReadyForShooting}, so the robot is never locked while not ready to feed.
+     *
+     * @param targetFieldRelativeYawSupplier the target field relative yaw
+     * @return whether the swerve should be locked
+     */
+    private static boolean shouldLockSwerve(Supplier<Rotation2d> targetFieldRelativeYawSupplier) {
+        final Rotation2d targetFieldRelativeYaw = targetFieldRelativeYawSupplier.get();
+        final boolean isAtTargetAngle = RobotContainer.SWERVE.atAngle(new FlippableRotation2d(targetFieldRelativeYaw, false));
+
+        if (SHOULD_OVERRIDE_SWERVE_AIM.getAsBoolean() || isDriverTryingToMoveSwerve() || !isAtTargetAngle)
+            IS_SWERVE_LOCKED_WHILE_SHOOTING = false;
+        else if (!IS_SWERVE_LOCKED_WHILE_SHOOTING)
+            IS_SWERVE_LOCKED_WHILE_SHOOTING = !RobotContainer.SWERVE.isMoving();
+
+        Logger.recordOutput("ShootingCalculations/SwerveLock/IsLocked", IS_SWERVE_LOCKED_WHILE_SHOOTING);
+        Logger.recordOutput("ShootingCalculations/SwerveLock/RotationErrorDegrees", getRotationErrorDegrees(targetFieldRelativeYaw));
+        return IS_SWERVE_LOCKED_WHILE_SHOOTING;
+    }
+
+    private static boolean isDriverTryingToMoveSwerve() {
+        return OperatorConstants.DRIVER_CONTROLLER.getLeftX() != 0 || OperatorConstants.DRIVER_CONTROLLER.getLeftY() != 0;
+    }
+
+    private static double getRotationErrorDegrees(Rotation2d targetFieldRelativeYaw) {
+        final Rotation2d currentRotation = RobotContainer.ROBOT_POSE_ESTIMATOR.getEstimatedRobotPose().getRotation();
+        return Math.abs(targetFieldRelativeYaw.minus(currentRotation).getDegrees());
     }
 
     public static Command getFixedDeliveryShootingCommand() {
