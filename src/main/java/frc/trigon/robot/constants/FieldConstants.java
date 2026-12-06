@@ -1,5 +1,8 @@
 package frc.trigon.robot.constants;
 
+import com.pathplanner.lib.path.PathConstraints;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.path.Waypoint;
 import edu.wpi.first.apriltag.AprilTag;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
@@ -120,6 +123,14 @@ public class FieldConstants {
                 FIELD_WIDTH_METERS - basePose.getY(),
                 Rotation2d.fromDegrees(-basePose.getRotation().getDegrees()),
                 true
+        );
+    }
+
+    public static Pose2d mirror(Pose2d pose, Rotation2d headingAngle) {
+        return new Pose2d(
+                pose.getX(),
+                FIELD_WIDTH_METERS - pose.getY(),
+                headingAngle
         );
     }
 

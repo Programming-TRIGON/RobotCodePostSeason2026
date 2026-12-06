@@ -52,7 +52,7 @@ public class ShootingCommands {
                 GeneralCommands.runWhen(
                         new ParallelCommandGroup(
                                 IndexerCommands.getDebuggingCommand(),
-                                LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+                                LoaderCommands.getAimForShootingCommand(RobotContainer.SHOOTER::getTargetVelocityMetersPerSecond)
                         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand()),
                         () -> RobotContainer.HOOD.atTargetAngle() && RobotContainer.SHOOTER.atTargetVelocity()
                 ).repeatedly()
@@ -71,7 +71,6 @@ public class ShootingCommands {
                         ShooterCommands.getBoostedAimForShootingCommand(),
                         getIntakeSequenceWhileShootingCommand(),
                         getHopperSequenceWhileShootingCommand()
-
                 )
         ).beforeStarting(
                 () -> CommandConstants.setSwerveSpeedMultiplier(CommandConstants.SHOOTING_SWERVE_SPEED_MULTIPLIER)
@@ -302,6 +301,14 @@ public class ShootingCommands {
     }
 
     private static Command getLoadForShootingCommand(BooleanSupplier isDelivery) {
+        return new ParallelCommandGroup(
+                GeneralCommands.getContinuousConditionalCommand(
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
+                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
+                        isDelivery
+                ),
+                LoaderCommands.getAimForShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetShootingVelocityMetersPerSecond())
+        ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
         return GeneralCommands.getContinuousConditionalCommand(
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
@@ -312,18 +319,20 @@ public class ShootingCommands {
                         LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
                 ),
                 isDelivery
-        ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
+        );
     }
 
     private static Command getLoadForFixedShootingCommand(boolean isDelivery) {
         return new ConditionalCommand(
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
-                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
+                        LoaderCommands.getAimForShootingCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND)
+                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
                 ),
                 new ParallelCommandGroup(
                         IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
-                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
+                        LoaderCommands.getAimForShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond)
+                        //LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
                 ),
                 () -> isDelivery
         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
