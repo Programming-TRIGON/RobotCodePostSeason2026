@@ -309,17 +309,6 @@ public class ShootingCommands {
                 ),
                 LoaderCommands.getAimForShootingCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetShootingVelocityMetersPerSecond())
         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand());
-        return GeneralCommands.getContinuousConditionalCommand(
-                new ParallelCommandGroup(
-                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_SHOOTING),
-                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING)
-                ),
-                new ParallelCommandGroup(
-                        IndexerCommands.getSetTargetStateCommand(IndexerConstants.IndexerState.LOAD_FOR_DELIVERY),
-                        LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_DELIVERY)
-                ),
-                isDelivery
-        );
     }
 
     private static Command getLoadForFixedShootingCommand(boolean isDelivery) {

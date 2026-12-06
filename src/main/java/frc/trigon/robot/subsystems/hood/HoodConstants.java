@@ -137,16 +137,4 @@ public class HoodConstants {
             }
         }));
     }
-
-    private static void resetHoodPositionIfFirstBoot() {
-        CommandScheduler.getInstance().schedule(GeneralCommands.getDelayedCommand(RESET_HOOD_ON_BOOT_WAIT_TIME_SECONDS, () -> {
-            try {
-                final double motorPositionRotations = MOTOR.getSignal(TalonFXSignal.POSITION);
-                if (motorPositionRotations < (MINIMUM_ANGLE.getRotations()))
-                    MOTOR.setPosition(RESET_ANGLE.getRotations());
-            } catch (Exception e) {
-                Logger.recordOutput("Hood/Errors", e.getMessage());
-            }
-        }));
-    }
 }
