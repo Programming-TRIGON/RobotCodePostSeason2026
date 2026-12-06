@@ -6,6 +6,7 @@ import edu.wpi.first.math.estimator.PoseEstimator;
 import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.trigon.lib.utilities.QuickSortHandler;
@@ -219,6 +220,9 @@ public class RobotPoseEstimator implements AutoCloseable {
         this.hasUpdateFromCameras = newResultCameras.length > 0;
         sortCamerasByLatestResultTimestamp(newResultCameras);
 
+        if (DriverStation.isDisabled() && resetPoseFromMultiTagResult(newResultCameras))
+            return;
+
         for (AprilTagCamera aprilTagCamera : newResultCameras) {
             poseEstimator.addVisionMeasurement(
                     aprilTagCamera.getEstimatedRobotPose(),
@@ -226,6 +230,32 @@ public class RobotPoseEstimator implements AutoCloseable {
                     aprilTagCamera.getCurrentStandardDeviations().toMatrix()
             );
         }
+    }
+
+    /**
+     * Resets the whole pose (including heading) from the camera that sees the most tags, if any camera has a multi-tag result.
+     * This is only done while the robot is disabled, so the heading is correct after a deploy or a power cycle without pressing reset heading.
+     * The heading from the gyro is otherwise trusted much more than the cameras, so the cameras could never correct a wrong heading on their own.
+     *
+     * @param camerasWithResults the cameras that have a valid result this loop
+     * @return if the pose was reset
+     */
+    private boolean resetPoseFromMultiTagResult(AprilTagCamera[] camerasWithResults) {
+        AprilTagCamera bestCamera = null;
+        for (AprilTagCamera aprilTagCamera : camerasWithResults) {
+            if (!aprilTagCamera.hasMultiTagResult())
+                continue;
+            if (bestCamera == null || aprilTagCamera.getNumberOfVisibleTags() > bestCamera.getNumberOfVisibleTags())
+                bestCamera = aprilTagCamera;
+        }
+
+        if (bestCamera == null)
+            return false;
+
+        final Pose2d cameraRobotPose = bestCamera.getBestSolvePNPRobotPose();
+        resetPose(cameraRobotPose);
+        Logger.recordOutput("Poses/Robot/PoseEstimator/DisabledResetFromCamera", bestCamera.getName());
+        return true;
     }
 
     /**

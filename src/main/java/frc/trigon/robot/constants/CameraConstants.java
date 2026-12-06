@@ -56,7 +56,7 @@ public class CameraConstants {
                     new Rotation3d(
                             Units.degreesToRadians(180),
                             Units.degreesToRadians(-30),
-                            Units.degreesToRadians(30)
+                            Units.degreesToRadians(70)
                     )
             ),
             ROBOT_TO_SIDE_RIGHT_APRIL_TAG_CAMERA = new Transform3d(
@@ -68,7 +68,7 @@ public class CameraConstants {
                     new Rotation3d(
                             Units.degreesToRadians(180),
                             Units.degreesToRadians(-30),
-                            Units.degreesToRadians(-30)
+                            Units.degreesToRadians(-70)
                     )
             );
 

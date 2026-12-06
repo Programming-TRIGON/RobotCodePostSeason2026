@@ -44,8 +44,8 @@ import java.util.List;
 
 public class RobotContainer {
     public static final RobotPoseEstimator ROBOT_POSE_ESTIMATOR = new RobotPoseEstimator(
-//            CameraConstants.SIDE_LEFT_APRIL_TAG_CAMERA,
-//            CameraConstants.SIDE_RIGHT_APRIL_TAG_CAMERA,
+            CameraConstants.SIDE_LEFT_APRIL_TAG_CAMERA,
+            CameraConstants.SIDE_RIGHT_APRIL_TAG_CAMERA,
             CameraConstants.BACK_LEFT_APRIL_TAG_CAMERA,
             CameraConstants.BACK_RIGHT_APRIL_TAG_CAMERA
     );

@@ -101,6 +101,25 @@ public class AprilTagCamera {
         return hasValidResult() && inputs.distancesFromTags[0] < AprilTagCameraConstants.MAXIMUM_DISTANCE_FROM_TAG_FOR_ACCURATE_SOLVE_PNP_RESULT_METERS;
     }
 
+    /**
+     * @return if the camera currently has a valid multi-tag result (2+ tags, solved together on the coprocessor).
+     * A multi-tag result's heading is accurate enough to reset the robot's heading from.
+     */
+    public boolean hasMultiTagResult() {
+        return hasValidResult() && inputs.visibleTagIDs.length > 1 && inputs.poseAmbiguity == 0;
+    }
+
+    /**
+     * @return the robot pose from the best solve PNP solution, without comparing it to the robot's current heading
+     */
+    public Pose2d getBestSolvePNPRobotPose() {
+        return cameraPoseToRobotPose(inputs.bestCameraSolvePNPPose, getLatestResultTimestampSeconds());
+    }
+
+    public int getNumberOfVisibleTags() {
+        return inputs.visibleTagIDs.length;
+    }
+
     public StandardDeviations getCurrentStandardDeviations() {
         return currentStandardDeviations;
     }
