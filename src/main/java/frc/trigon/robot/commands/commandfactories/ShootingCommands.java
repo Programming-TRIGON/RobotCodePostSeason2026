@@ -71,7 +71,6 @@ public class ShootingCommands {
                         ShooterCommands.getBoostedAimForShootingCommand(),
                         getIntakeSequenceWhileShootingCommand(),
                         getHopperSequenceWhileShootingCommand()
-
                 )
         ).beforeStarting(
                 () -> CommandConstants.setSwerveSpeedMultiplier(CommandConstants.SHOOTING_SWERVE_SPEED_MULTIPLIER)

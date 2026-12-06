@@ -38,7 +38,7 @@ public class ShooterConstants {
     private static final double
             STATOR_CURRENT_LIMIT_AMPS = 70,
             SUPPLY_CURRENT_LIMIT_AMPS = 55,
-            SUPPLY_CURRENT_LOWER_LIMIT_AMPS = 40;
+            SUPPLY_CURRENT_LOWER_LIMIT_AMPS = 50;
 
     private static final int MOTOR_AMOUNT = 2;
     private static final DCMotor GEARBOX = DCMotor.getKrakenX60Foc(MOTOR_AMOUNT);

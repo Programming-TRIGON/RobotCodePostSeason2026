@@ -15,10 +15,13 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.trigon.lib.utilities.flippable.Flippable;
 import frc.trigon.robot.commands.CommandConstants;
 import frc.trigon.robot.commands.commandfactories.*;
+import frc.trigon.robot.commands.commandfactories.autonomous.AutonomousGenerator;
+import frc.trigon.robot.commands.commandfactories.autonomous.GeneralAutonomousCommands;
 import frc.trigon.robot.constants.AutonomousConstants;
 import frc.trigon.robot.constants.CameraConstants;
 import frc.trigon.robot.constants.LEDConstants;
 import frc.trigon.robot.constants.OperatorConstants;
+import frc.trigon.robot.misc.matchtracker.MatchTracker;
 import frc.trigon.robot.misc.shootingcalculations.ShootingCalculations;
 import frc.trigon.robot.poseestimation.robotposeestimator.RobotPoseEstimator;
 import frc.trigon.robot.subsystems.MotorSubsystem;
@@ -39,13 +42,14 @@ import frc.trigon.robot.subsystems.shooter.ShooterCommands;
 import frc.trigon.robot.subsystems.swerve.Swerve;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 import java.util.List;
 
 public class RobotContainer {
     public static final RobotPoseEstimator ROBOT_POSE_ESTIMATOR = new RobotPoseEstimator(
-            CameraConstants.SIDE_LEFT_APRIL_TAG_CAMERA,
-            CameraConstants.SIDE_RIGHT_APRIL_TAG_CAMERA,
+//            CameraConstants.SIDE_LEFT_APRIL_TAG_CAMERA,
+//            CameraConstants.SIDE_RIGHT_APRIL_TAG_CAMERA,
             CameraConstants.BACK_LEFT_APRIL_TAG_CAMERA,
             CameraConstants.BACK_RIGHT_APRIL_TAG_CAMERA
     );
@@ -63,7 +67,6 @@ public class RobotContainer {
         buildAutoChooser();
         configureBindings();
 
-
 //        configureSysIDBindings(LOADER);
     }
 
@@ -71,14 +74,13 @@ public class RobotContainer {
      * @return the command to run in autonomous mode
      */
     public Command getAutonomousCommand() {
-        AutonomousCommands.IS_AUTO_LEFT_SIDE = !autoChooser.get().getName().endsWith("Right");
-        return autoChooser.get();
+        return AutonomousGenerator.getAutonomousCommand();
     }
 
     private void configureBindings() {
         bindDefaultCommands();
         bindControllerCommands();
-        bindRumbleTrigger();
+       // bindRumbleTrigger();
     }
 
     private void bindDefaultCommands() {
@@ -131,20 +133,20 @@ public class RobotContainer {
         OperatorConstants.SET_HOPPER_DEFAULT_TO_CLOSE_TRIGGER.onTrue(new InstantCommand(() -> FuelIntakeCommands.SHOULD_HOPPER_DEFAULT_OPEN.set(false)));
     }
 
-    private void bindRumbleTrigger() {
-        final CommandScheduler commandScheduler = CommandScheduler.getInstance();
-        final Command rumbleCommand = OperatorCommands.getRumbleCommands();
-
-        final Runnable rumbleCommandScheduler = () -> {
-            final boolean shouldRumble = OperatorConstants.RUMBLE_TRIGGER.getAsBoolean();
-            if (shouldRumble && !rumbleCommand.isScheduled())
-                commandScheduler.schedule(rumbleCommand);
-            else if (!shouldRumble && rumbleCommand.isScheduled())
-                rumbleCommand.cancel();
-        };
-
-        CommandScheduler.getInstance().getDefaultButtonLoop().bind(rumbleCommandScheduler);
-    }
+//    private void bindRumbleTrigger() {
+//        final CommandScheduler commandScheduler = CommandScheduler.getInstance();
+//        final Command rumbleCommand = OperatorCommands.getRumbleCommands();
+//
+//        final Runnable rumbleCommandScheduler = () -> {
+//            final boolean shouldRumble = OperatorConstants.RUMBLE_TRIGGER.getAsBoolean();
+//            if (shouldRumble && !rumbleCommand.isScheduled())
+//                commandScheduler.schedule(rumbleCommand);
+//            else if (!shouldRumble && rumbleCommand.isScheduled())
+//                rumbleCommand.cancel();
+//        };
+//
+//        CommandScheduler.getInstance().getDefaultButtonLoop().bind(rumbleCommandScheduler);
+//    }
 
     private void configureSysIDBindings(MotorSubsystem subsystem) {
         OperatorConstants.FORWARD_QUASISTATIC_CHARACTERIZATION_TRIGGER.whileTrue(subsystem.getQuasistaticCharacterizationCommand(SysIdRoutine.Direction.kForward));
