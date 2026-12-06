@@ -53,7 +53,7 @@ public class ShootingCommands {
                 GeneralCommands.runWhen(
                         new ParallelCommandGroup(
                                 IndexerCommands.getDebuggingCommand(),
-                                LoaderCommands.getAimForShootingCommand(RobotContainer.SHOOTER::getTargetVelocityMetersPerSecond)
+                                LoaderCommands.getDebuggingCommand()
                         ).beforeStarting(ShooterCommands.getStartBoostTimerCommand()),
                         () -> RobotContainer.HOOD.atTargetAngle() && RobotContainer.SHOOTER.atTargetVelocity()
                 ).repeatedly()
