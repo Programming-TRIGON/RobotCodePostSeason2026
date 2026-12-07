@@ -19,7 +19,7 @@ public class AprilTagCameraConstants {
             MAXIMUM_DISTANCE_FROM_TAG_FOR_ACCURATE_RESULT_METERS = 7,
             MAXIMUM_DISTANCE_FROM_TAG_FOR_ACCURATE_SOLVE_PNP_RESULT_METERS = 2;
     static final Pose2d[] EMPTY_POSE_ARRAY = new Pose2d[0];
-    static final double MAXIMUM_AMBIGUITY = 0.4;
+    static final double MAXIMUM_AMBIGUITY = 0.2;
     public static final PhotonPoseEstimator.ConstrainedSolvepnpParams CONSTRAINED_SOLVE_PNP_PARAMS = new PhotonPoseEstimator.ConstrainedSolvepnpParams(false, 0.1);
 
     public static final VisionSystemSim VISION_SIMULATION = RobotHardwareStats.isSimulation() ? new VisionSystemSim("VisionSimulation") : null;

@@ -56,7 +56,7 @@ public class IntakeConstants {
             ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
             INTAKE_MOTORS_STATOR_CURRENT_LIMIT = 75,
-            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 45,
+            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 35,
             ANGLE_MOTORS_CURRENT_LIMIT = 40;
     static final double
             DEFAULT_MAXIMUM_VELOCITY = RobotHardwareStats.isSimulation() ? 8 : 3,

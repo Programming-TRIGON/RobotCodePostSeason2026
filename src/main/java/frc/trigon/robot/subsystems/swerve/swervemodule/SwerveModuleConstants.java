@@ -71,8 +71,8 @@ public class SwerveModuleConstants {
         config.CurrentLimits.StatorCurrentLimit = driveMotorSlipCurrent;
         config.CurrentLimits.StatorCurrentLimitEnable = true;
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 50;
-        config.CurrentLimits.SupplyCurrentLowerLimit = 35;
+        config.CurrentLimits.SupplyCurrentLimit = 40;
+        config.CurrentLimits.SupplyCurrentLowerLimit = 30;
         config.CurrentLimits.SupplyCurrentLowerTime = 1;
 
         config.ClosedLoopRamps.TorqueClosedLoopRampPeriod = 0.1;

@@ -93,6 +93,5 @@ public class Robot extends LoggedRobot {
         }
 
         Logger.start();
-        LoggedPowerDistribution.getInstance(1, PowerDistribution.ModuleType.kRev);
     }
 }

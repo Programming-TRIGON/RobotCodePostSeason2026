@@ -127,7 +127,9 @@ public class AprilTagCamera {
     private StandardDeviations calculateStandardDeviations(Pose2d estimatedRobotPose) {
         final double averageDistanceFromTags = calculateAverageDistanceFromTags();
         double translationStandardDeviation = calculateStandardDeviation(standardDeviations.translationStandardDeviation(), averageDistanceFromTags, inputs.visibleTagIDs.length);
-        double thetaStandardDeviation = calculateStandardDeviation(standardDeviations.thetaStandardDeviation(), averageDistanceFromTags, inputs.visibleTagIDs.length);
+        double thetaStandardDeviation = hasMultiTagResult()
+                ? calculateStandardDeviation(standardDeviations.thetaStandardDeviation(), averageDistanceFromTags, inputs.visibleTagIDs.length)
+                : 999;
         final double tooFarTranslationStandardDeviation = isUpdateTooFarFetched(estimatedRobotPose) ? Double.POSITIVE_INFINITY : 0;
 
         translationStandardDeviation += tooFarTranslationStandardDeviation;
