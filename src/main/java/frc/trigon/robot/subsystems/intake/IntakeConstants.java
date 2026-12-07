@@ -234,7 +234,9 @@ public class IntakeConstants {
         config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
         config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
         config.CurrentLimits.StatorCurrentLimit = INTAKE_MOTORS_STATOR_CURRENT_LIMIT;
+        config.CurrentLimits.SupplyCurrentLimit = INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT;
 
         FOLLOWER_INTAKE_MOTOR.applyConfiguration(config);
 
