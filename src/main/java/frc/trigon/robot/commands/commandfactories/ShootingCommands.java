@@ -74,8 +74,8 @@ public class ShootingCommands {
                         ),
                         getAimHoodWhenHopperReadyCommand(ShootingCommands::getAimHoodForShootingCommand),
                         ShooterCommands.getBoostedAimForShootingCommand(),
-                        getIntakeSequenceWhileShootingCommand(),
-                        getHopperSequenceWhileShootingCommand()
+                        getIntakeSequenceWhileShootingCommand()
+//                        getHopperSequenceWhileShootingCommand()
 
                 )
         ).beforeStarting(
