@@ -10,7 +10,9 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.event.BooleanEvent;
 import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.trigon.lib.hardware.RobotHardwareStats;
 import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderEncoder;
@@ -21,6 +23,7 @@ import frc.trigon.lib.hardware.simulation.SimpleMotorSimulation;
 import frc.trigon.lib.hardware.simulation.SingleJointedArmSimulation;
 import frc.trigon.lib.utilities.mechanisms.SingleJointedArmMechanism2d;
 import frc.trigon.lib.utilities.mechanisms.SpeedMechanism2d;
+import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.constants.RobotConstants;
 
 public class IntakeConstants {
@@ -52,8 +55,8 @@ public class IntakeConstants {
             INTAKE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed,
             ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
-            INTAKE_MOTORS_STATOR_CURRENT_LIMIT = 60,
-            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 35,
+            INTAKE_MOTORS_STATOR_CURRENT_LIMIT = 75,
+            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 45,
             ANGLE_MOTORS_CURRENT_LIMIT = 40;
     static final double
             DEFAULT_MAXIMUM_VELOCITY = RobotHardwareStats.isSimulation() ? 8 : 3,
@@ -118,6 +121,10 @@ public class IntakeConstants {
     static final Rotation2d
             MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
             MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(32);//TODO: Find angle
+    static final BooleanEvent IS_STUCK = new BooleanEvent(
+            CommandScheduler.getInstance().getActiveButtonLoop(),
+            () -> MASTER_ANGLE_MOTOR.getSignal(TalonFXSignal.STATOR_CURRENT) >= 30
+    ).debounce(0.3);
 
     static {
         configureMasterAngleMotor();
@@ -141,7 +148,7 @@ public class IntakeConstants {
         config.Feedback.RotorToSensorRatio = ARM_ROTOR_TO_SENSOR_GEAR_RATIO;
         config.Feedback.SensorToMechanismRatio = ARM_SENSOR_TO_MECHANISM_GEAR_RATIO;
 
-        
+
         config.Slot0.kP = RobotHardwareStats.isSimulation() ? 70 : 26;
         config.Slot0.kI = RobotHardwareStats.isSimulation() ? 0 : 0.05;
         config.Slot0.kD = RobotHardwareStats.isSimulation() ? 0 : 3;

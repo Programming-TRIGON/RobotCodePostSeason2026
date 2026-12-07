@@ -75,8 +75,8 @@ public class ShootingCommands {
                         ),
                         getAimHoodForShootingCommand(),
                         ShooterCommands.getBoostedAimForShootingCommand(),
-                        getIntakeSequenceWhileShootingCommand(),
-                        getHopperSequenceWhileShootingCommand()
+                        getIntakeSequenceWhileShootingCommand()
+//                        getHopperSequenceWhileShootingCommand()
 
                 )
         ).beforeStarting(
