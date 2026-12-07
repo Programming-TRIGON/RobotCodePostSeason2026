@@ -13,4 +13,5 @@ public class MatchTrackerConstants {
             SHIFT_4_START_TIME_SECONDS = 55,
             ENDGAME_START_TIME_SECONDS = 30;
     static final double SHIFT_DURATION_SECONDS = 25;
+    static final double HUB_EARLY_ACTIVATION_SECONDS = 2;
 }

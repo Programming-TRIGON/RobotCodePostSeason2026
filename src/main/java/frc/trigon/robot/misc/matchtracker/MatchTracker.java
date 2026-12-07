@@ -57,29 +57,38 @@ public class MatchTracker {
         return shouldHubBeActiveDuringTeleopShift(matchTimeSeconds, isOurHubActiveInShift1);
     }
 
+    /**
+     * Checks if our hub should be active at the given teleop match time.
+     * The hub is considered active {@link MatchTrackerConstants#HUB_EARLY_ACTIVATION_SECONDS} seconds before it actually activates,
+     * but still deactivates at the real shift boundary.
+     *
+     * @param matchTimeSeconds       the current match time in seconds
+     * @param isOurHubActiveInShift1 whether our hub is active during shift 1
+     * @return whether our hub should be treated as active
+     */
     public static boolean shouldHubBeActiveDuringTeleopShift(double matchTimeSeconds, boolean isOurHubActiveInShift1) {
-        if (matchTimeSeconds > MatchTrackerConstants.SHIFT_1_START_TIME_SECONDS) {
-            ACTIVE_SHIFT_NAME = "Transition";
-            return true;
-        }
-        if (matchTimeSeconds > MatchTrackerConstants.SHIFT_2_START_TIME_SECONDS) {
-            ACTIVE_SHIFT_NAME = "Shift 1";
-            return isOurHubActiveInShift1;
-        }
-        if (matchTimeSeconds > MatchTrackerConstants.SHIFT_3_START_TIME_SECONDS) {
-            ACTIVE_SHIFT_NAME = "Shift 2";
-            return !isOurHubActiveInShift1;
-        }
-        if (matchTimeSeconds > MatchTrackerConstants.SHIFT_4_START_TIME_SECONDS) {
-            ACTIVE_SHIFT_NAME = "Shift 3";
-            return isOurHubActiveInShift1;
-        }
-        if (matchTimeSeconds > MatchTrackerConstants.ENDGAME_START_TIME_SECONDS) {
-            ACTIVE_SHIFT_NAME = "Shift 4";
-            return !isOurHubActiveInShift1;
-        }
-        ACTIVE_SHIFT_NAME = "Error";
-        return true;
+        final int currentShiftNumber = getShiftNumber(matchTimeSeconds);
+        final int upcomingShiftNumber = getShiftNumber(matchTimeSeconds - MatchTrackerConstants.HUB_EARLY_ACTIVATION_SECONDS);
+        ACTIVE_SHIFT_NAME = getShiftName(currentShiftNumber);
+
+        return isHubActiveDuringShift(currentShiftNumber, isOurHubActiveInShift1) ||
+                isHubActiveDuringShift(upcomingShiftNumber, isOurHubActiveInShift1);
+    }
+
+    private static boolean isHubActiveDuringShift(int shiftNumber, boolean isOurHubActiveInShift1) {
+        return switch (shiftNumber) {
+            case 1, 3 -> isOurHubActiveInShift1;
+            case 2, 4 -> !isOurHubActiveInShift1;
+            default -> true;
+        };
+    }
+
+    private static String getShiftName(int shiftNumber) {
+        return switch (shiftNumber) {
+            case 0 -> "Transition";
+            case 1, 2, 3, 4 -> "Shift " + shiftNumber;
+            default -> "Error";
+        };
     }
 
     public static boolean isGameDataValid(String gameData) {
@@ -119,9 +128,16 @@ public class MatchTracker {
                 timeUntilNextShiftSeconds;
     }
 
+    /**
+     * Gets the time until our hub activates, including the {@link MatchTrackerConstants#HUB_EARLY_ACTIVATION_SECONDS} early activation.
+     *
+     * @return the time until our hub activates in seconds, or -1 if it won't activate again before endgame
+     */
     public static double getTimeUntilHubActivatesSeconds() {
-        final double currentMatchTimeSeconds = DriverStation.getMatchTime();
+        return getTimeUntilHubActivatesSeconds(DriverStation.getMatchTime() - MatchTrackerConstants.HUB_EARLY_ACTIVATION_SECONDS);
+    }
 
+    private static double getTimeUntilHubActivatesSeconds(double currentMatchTimeSeconds) {
         final double timeUntilNextShiftSeconds = getTimeUntilShiftEndSeconds(currentMatchTimeSeconds);
         final int currentShiftNumber = getShiftNumber(currentMatchTimeSeconds);
 
