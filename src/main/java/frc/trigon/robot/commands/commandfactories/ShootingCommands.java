@@ -249,7 +249,7 @@ public class ShootingCommands {
                 SwerveCommands.getClosedLoopFieldRelativeDriveCommand(
                         () -> 0.0,
                         () -> 0.0,
-                        () -> getAutonomousBasicPosition().targetFieldRelativeYaw
+                        () -> 0
                 ),
                 GeneralCommands.getContinuousConditionalCommand(
                         HoodCommands.getRestCommand(),
@@ -670,8 +670,8 @@ public class ShootingCommands {
         BACK_LEFT(Rotation2d.fromDegrees(40), 8.7, Rotation2d.fromDegrees(-41), new Translation2d(15.7, 0), 1.2),
         AUTONOMOUS_DOUBLE_SWIPE_LEFT(Rotation2d.fromDegrees(24), 7.8, Rotation2d.fromDegrees(-59), new Translation2d(13.59, 1.198), 1.1),
         AUTONOMOUS_DOUBLE_SWIPE_RIGHT(Rotation2d.fromDegrees(24), 7.8, Rotation2d.fromDegrees(59), new Translation2d(13.59, 6.88), 1.1),
-        AUTONOMOUS_BASIC_LEFT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(0), new Translation2d(14.3, 4), 1.05),
-        AUTONOMOUS_BASIC_RIGHT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(0), new Translation2d(14.3, 4), 1.05);
+        AUTONOMOUS_BASIC_LEFT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(180), new Translation2d(14.3, 4), 1.05),
+        AUTONOMOUS_BASIC_RIGHT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(180), new Translation2d(14.3, 4), 1.05);
 
         private final Rotation2d targetPitch;
         private final double targetShootingVelocityMetersPerSecond;

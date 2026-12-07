@@ -56,7 +56,7 @@ public class IntakeConstants {
             ANGLE_MOTORS_FOLLOWER_ALIGNMENT_TO_MASTER = MotorAlignmentValue.Opposed;
     private static final double
             INTAKE_MOTORS_STATOR_CURRENT_LIMIT = 75,
-            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 45,
+            INTAKE_MOTORS_SUPPLY_CURRENT_LIMIT = 35,
             ANGLE_MOTORS_CURRENT_LIMIT = 40;
     static final double
             DEFAULT_MAXIMUM_VELOCITY = RobotHardwareStats.isSimulation() ? 8 : 3,
@@ -72,8 +72,8 @@ public class IntakeConstants {
             INTAKE_LENGTH_METERS = 0.369,
             INTAKE_MASS_KILOGRAMS = 3.2;
     static final Rotation2d
-            MINIMUM_ANGLE = Rotation2d.fromDegrees(3.67),
-            MAXIMUM_ANGLE = Rotation2d.fromDegrees(140);
+            MINIMUM_ANGLE = Rotation2d.fromDegrees(-16),
+            MAXIMUM_ANGLE = Rotation2d.fromDegrees(87);
     private static final boolean SHOULD_ARM_SIMULATE_GRAVITY = true;
     private static final double INTAKE_MOTOR_MOMENT_OF_INERTIA = 0.003;
     static final SingleJointedArmSimulation INTAKE_ANGLE_SIMULATION = new SingleJointedArmSimulation(
