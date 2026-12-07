@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 7.8947788873038505,
-        "y": 6.7682035590277785
+        "x": 8.166490727532096,
+        "y": 6.732710413694722
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.865358061795742,
-        "y": 6.519940764742325
+        "x": 8.137069902023988,
+        "y": 6.484447619409268
       },
       "isLocked": false,
       "linkedName": "Double Swipe StartPath End"
@@ -132,7 +132,7 @@
   "folder": "Double Swipe Paths",
   "idealStartingState": {
     "velocity": 4.0,
-    "rotation": -96.03637028699238
+    "rotation": -103.24051991518724
   },
   "useDefaultConstraints": true
 }
