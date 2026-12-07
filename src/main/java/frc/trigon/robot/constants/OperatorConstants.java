@@ -34,7 +34,7 @@ public class OperatorConstants {
 
     public static final Trigger
             RESET_HEADING_TRIGGER = DRIVER_CONTROLLER.povUp(),
-            LOCK_SWERVE_TRIGGER = DRIVER_CONTROLLER.y(),
+            LOCK_SWERVE_TRIGGER = DRIVER_CONTROLLER.y().and(() -> !isDriverMovingSticks()),
             RESET_HOOD_TRIGGER = OPERATOR_CONTROLLER.a().or(DRIVER_CONTROLLER.povDown()),
             RESET_HOPPER_OUTWARDS_TRIGGER = OPERATOR_CONTROLLER.c().or(DRIVER_CONTROLLER.povRight()),
             RESET_HOPPER_INWARDS_TRIGGER = OPERATOR_CONTROLLER.x().or(DRIVER_CONTROLLER.povLeft()),
@@ -83,4 +83,15 @@ public class OperatorConstants {
             SET_HOPPER_DEFAULT_TO_OPEN_TRIGGER = OPERATOR_CONTROLLER.comma(),
             SET_HOPPER_DEFAULT_TO_CLOSE_TRIGGER = OPERATOR_CONTROLLER.period(),
             SET_HOPPER_AND_INTAKE_DEFAULT_TO_CLOSE_TRIGGER = DRIVER_CONTROLLER.b().or(OPERATOR_CONTROLLER.h());
+
+    /**
+     * Checks if the driver is moving either stick on the driver controller.
+     * The controller already applies {@link #DRIVER_CONTROLLER_DEADBAND}, so a centered stick reads exactly 0.
+     *
+     * @return whether the driver is moving either stick
+     */
+    public static boolean isDriverMovingSticks() {
+        return DRIVER_CONTROLLER.getLeftX() != 0 || DRIVER_CONTROLLER.getLeftY() != 0 ||
+                DRIVER_CONTROLLER.getRightX() != 0 || DRIVER_CONTROLLER.getRightY() != 0;
+    }
 }

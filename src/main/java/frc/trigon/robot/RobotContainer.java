@@ -92,7 +92,12 @@ public class RobotContainer {
 
     private void bindControllerCommands() {
         OperatorConstants.RESET_HEADING_TRIGGER.onTrue(CommandConstants.RESET_HEADING_COMMAND);
-        OperatorConstants.LOCK_SWERVE_TRIGGER.whileTrue(SwerveCommands.getLockSwerveCommand());//TODO: TEST IN SIM BEFORE USING!!!!
+        // While shooting, the lock is handled inside the shooting commands so that pressing Y doesn't interrupt the shot.
+        OperatorConstants.LOCK_SWERVE_TRIGGER
+                .and(OperatorConstants.IS_ANY_SHOOTING_TRIGGER_ACTIVE.negate())
+                .and(OperatorConstants.PREPARE_FOR_FIXED_SHOOTING_TRIGGER.negate())
+                .and(OperatorConstants.TRENCH_ASSIST_TRIGGER.negate())
+                .whileTrue(SwerveCommands.getLockSwerveCommand());//TODO: TEST IN SIM BEFORE USING!!!!
         OperatorConstants.TOGGLE_BRAKE_TRIGGER.onTrue(GeneralCommands.getToggleBrakeCommand());
         OperatorConstants.DEBUGGING_TRIGGER.whileTrue(GeneralCommands.getDebuggingCommand());
         OperatorConstants.SHOOTING_MAP_CALIBRATION_TRIGGER.whileTrue(ShootingCommands.getShootingMapCalibrationCommand());
