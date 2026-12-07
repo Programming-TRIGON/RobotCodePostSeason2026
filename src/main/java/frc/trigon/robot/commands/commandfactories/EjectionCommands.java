@@ -30,7 +30,7 @@ public class EjectionCommands {
         return new ParallelCommandGroup(
                 getLoadForEjectFromShooterWhenReadyCommand(),
                 ShooterCommands.getSetTargetVelocityCommand(() -> ShooterConstants.EJECT_FROM_SHOOTER_TARGET_VELOCITY_METERS_PER_SECOND),
-                HoodCommands.getSetTargetAngleCommand(() -> HoodConstants.EJECT_FROM_SHOOTER_PITCH),
+                ShootingCommands.getAimHoodWhenHopperReadyCommand(() -> HoodCommands.getSetTargetAngleCommand(() -> HoodConstants.EJECT_FROM_SHOOTER_PITCH)),
                 ShootingCommands.getIntakeSequenceWhileShootingCommand());
     }
 

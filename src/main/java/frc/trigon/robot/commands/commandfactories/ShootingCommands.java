@@ -435,7 +435,7 @@ public class ShootingCommands {
         );
     }
 
-    private static Command getAimHoodWhenHopperReadyCommand(Supplier<Command> hoodAimCommand) {
+    static Command getAimHoodWhenHopperReadyCommand(Supplier<Command> hoodAimCommand) {
         return new SequentialCommandGroup(
                 getWaitUntilSafeForHoodToAimCommand(),
                 hoodAimCommand.get()
