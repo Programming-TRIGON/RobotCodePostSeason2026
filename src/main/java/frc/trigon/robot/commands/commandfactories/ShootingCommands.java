@@ -232,7 +232,7 @@ public class ShootingCommands {
 
     public static Command getPrepareForFixedShootingCommand() {
         return new ParallelCommandGroup(
-                HoodCommands.getSetTargetAngleCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch),
+                getAimHoodWhenHopperReadyCommand(() -> HoodCommands.getSetTargetAngleCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch)),
                 ShooterCommands.getSetTargetVelocityCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond),
                 getAimOrLockSwerveCommand(
                         () -> getAimSwerveWithOverrideCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetFieldRelativeYaw.get()),
@@ -253,7 +253,7 @@ public class ShootingCommands {
                 ),
                 GeneralCommands.getContinuousConditionalCommand(
                         HoodCommands.getRestCommand(),
-                        HoodCommands.getSetTargetAngleCommand(() -> getAutonomousBasicPosition().targetPitch),
+                        getAimHoodWhenHopperReadyCommand(() -> HoodCommands.getSetTargetAngleCommand(() -> getAutonomousBasicPosition().targetPitch)),
                         TrenchDetection::isHoodInTrenchZone
                 ),
                 LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING),
@@ -276,7 +276,7 @@ public class ShootingCommands {
                 ),
                 GeneralCommands.getContinuousConditionalCommand(
                         HoodCommands.getRestCommand(),
-                        HoodCommands.getSetTargetAngleCommand(() -> getAutonomousDoubleSwipePosition().targetPitch),
+                        getAimHoodWhenHopperReadyCommand(() -> HoodCommands.getSetTargetAngleCommand(() -> getAutonomousDoubleSwipePosition().targetPitch)),
                         TrenchDetection::isHoodInTrenchZone
                 ),
                 LoaderCommands.getSetTargetStateCommand(LoaderConstants.LoaderState.LOAD_FOR_SHOOTING),
@@ -295,7 +295,7 @@ public class ShootingCommands {
         return new ParallelCommandGroup(
                 GeneralCommands.getContinuousConditionalCommand(
                         HoodCommands.getRestCommand(),
-                        HoodCommands.getSetTargetAngleCommand(() -> getAutonomousDoubleSwipePosition().targetPitch),
+                        getAimHoodWhenHopperReadyCommand(() -> HoodCommands.getSetTargetAngleCommand(() -> getAutonomousDoubleSwipePosition().targetPitch)),
                         TrenchDetection::isHoodInTrenchZone
                 ),
                 ShooterCommands.getSetTargetVelocityCommand(() -> getAutonomousDoubleSwipePosition().targetShootingVelocityMetersPerSecond),
