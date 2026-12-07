@@ -72,7 +72,7 @@ public class ShootingCommands {
                                 () -> SHOOTING_CALCULATIONS.getTargetShootingState().targetFieldRelativeYaw(),
                                 SHOULD_OVERRIDE_SWERVE_AIM
                         ),
-                        getAimHoodWhenHopperReadyCommand(ShootingCommands::getAimHoodForShootingCommand),
+                        getAimHoodForShootingCommand(),
                         ShooterCommands.getBoostedAimForShootingCommand(),
                         getIntakeSequenceWhileShootingCommand()
 //                        getHopperSequenceWhileShootingCommand()
@@ -93,7 +93,7 @@ public class ShootingCommands {
                         new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForShooting(() -> false))),
                         new InstantCommand(() -> SHOOTING_CALCULATIONS.setTargetShootingLocation(ShootingCalculations.TargetShootingLocation.HUB)),
                         getAimSwerveCommand(() -> SHOOTING_CALCULATIONS.getTargetShootingState().targetFieldRelativeYaw()),
-                        getAimHoodWhenHopperReadyCommand(ShootingCommands::getAimHoodForShootingCommand),
+                        getAimHoodForShootingCommand(),
                         ShooterCommands.getAimForShootingCommand()
                 )
         );
@@ -104,7 +104,7 @@ public class ShootingCommands {
                 ShooterCommands.getBoostedSetTargetVelocityCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetShootingVelocityMetersPerSecond, () -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetBoostMultiplier),
                 getLoadForFixedShootingAtHubWhenReadyCommand(),
                 new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForFixedShootingAtHub())),
-                getAimHoodWhenHopperReadyCommand(() -> getAimHoodForFixedShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch)),
+                getAimHoodForFixedShootingCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetPitch),
 //                GeneralCommands.getContinuousConditionalCommand(
 //                        SwerveCommands.getLockSwerveCommand(),
 //                        getAimSwerveWithOverrideCommand(() -> TARGET_FIXED_SHOOTING_AT_HUB_STATE.targetFieldRelativeYaw.get()),
@@ -181,7 +181,7 @@ public class ShootingCommands {
                 ShooterCommands.getBoostedSetTargetVelocityCommand(() -> ShooterConstants.FIXED_DELIVERY_SHOOTING_SHOOTER_VELOCITY_METERS_PER_SECOND, () -> ShooterConstants.FIXED_DELIVERY_SHOOTING_BOOST_MULTIPLIER),
                 getLoadForFixedDeliveryWhenReadyCommand(),
                 new RunCommand(() -> Logger.recordOutput("ShootingCalculations/IsReady", isReadyForFixedDelivery())),
-                getAimHoodWhenHopperReadyCommand(() -> getAimHoodForFixedShootingCommand(() -> HoodConstants.FIXED_DELIVERY_SHOOTING_HOOD_PITCH)),
+                getAimHoodForFixedShootingCommand(() -> HoodConstants.FIXED_DELIVERY_SHOOTING_HOOD_PITCH),
                 getAimOrLockSwerveCommand(
                         () -> getAimSwerveWithOverrideCommand(SwerveConstants.FIXED_DELIVERY_TARGET_FIELD_RELATIVE_YAW::get),
                         SwerveConstants.FIXED_DELIVERY_TARGET_FIELD_RELATIVE_YAW::get,
@@ -224,7 +224,7 @@ public class ShootingCommands {
         return new InstantCommand(ShootingCommands::updateShootingCalculations).andThen(
                 new ParallelCommandGroup(
                         getUpdateShootingCalculationsCommand(),
-                        getAimHoodWhenHopperReadyCommand(ShootingCommands::getAimHoodForShootingCommand),
+                        getAimHoodForShootingCommand(),
                         ShooterCommands.getAimForShootingCommand()
                 )
         );
@@ -394,7 +394,7 @@ public class ShootingCommands {
     private static Command getAimHoodForFixedShootingCommand(Supplier<Rotation2d> targetAngleSupplier) {
         return GeneralCommands.getContinuousConditionalCommand(
                 HoodCommands.getRestCommand(),
-                HoodCommands.getSetTargetAngleCommand(targetAngleSupplier),
+                getAimHoodWhenHopperReadyCommand(() -> HoodCommands.getSetTargetAngleCommand(targetAngleSupplier)),
                 OperatorConstants.LOWER_HOOD_TRIGGER
         );
     }
@@ -430,7 +430,7 @@ public class ShootingCommands {
     private static Command getAimHoodForShootingCommand() {
         return GeneralCommands.getContinuousConditionalCommand(
                 HoodCommands.getRestCommand(),
-                HoodCommands.getAimForShootingCommand(),
+                getAimHoodWhenHopperReadyCommand(HoodCommands::getAimForShootingCommand),
                 () -> TrenchDetection.isHoodInTrenchZone() || OperatorConstants.LOWER_HOOD_TRIGGER.getAsBoolean()
         );
     }

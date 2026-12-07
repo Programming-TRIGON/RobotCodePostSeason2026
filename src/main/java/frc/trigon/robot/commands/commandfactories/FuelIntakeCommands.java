@@ -3,6 +3,7 @@ package frc.trigon.robot.commands.commandfactories;
 import edu.wpi.first.wpilibj2.command.*;
 import frc.trigon.robot.RobotContainer;
 import frc.trigon.robot.commands.CommandConstants;
+import frc.trigon.robot.subsystems.hood.HoodConstants;
 import frc.trigon.robot.subsystems.hopper.HopperCommands;
 import frc.trigon.robot.subsystems.hopper.HopperConstants;
 import frc.trigon.robot.subsystems.intake.IntakeCommands;
@@ -40,6 +41,7 @@ public class FuelIntakeCommands {
                 () -> !FuelIntakeCommands.SHOULD_HOPPER_DEFAULT_OPEN.get()
                         && !FuelIntakeCommands.SHOULD_INTAKE_DEFAULT_OPEN.get()
                         && RobotContainer.INTAKE.isPastMinimumAngleForHopperToClose()
+                        && RobotContainer.HOOD.atAngle(HoodConstants.REST_ANGLE)
         );
     }
 
