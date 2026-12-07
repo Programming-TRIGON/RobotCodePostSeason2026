@@ -97,7 +97,7 @@ public class RobotContainer {
                 .and(OperatorConstants.IS_ANY_SHOOTING_TRIGGER_ACTIVE.negate())
                 .and(OperatorConstants.PREPARE_FOR_FIXED_SHOOTING_TRIGGER.negate())
                 .and(OperatorConstants.TRENCH_ASSIST_TRIGGER.negate())
-                .whileTrue(SwerveCommands.getLockSwerveCommand());//TODO: TEST IN SIM BEFORE USING!!!!
+                .whileTrue(SwerveCommands.getLockSwerveCommand());
         OperatorConstants.TOGGLE_BRAKE_TRIGGER.onTrue(GeneralCommands.getToggleBrakeCommand());
         OperatorConstants.DEBUGGING_TRIGGER.whileTrue(GeneralCommands.getDebuggingCommand());
         OperatorConstants.SHOOTING_MAP_CALIBRATION_TRIGGER.whileTrue(ShootingCommands.getShootingMapCalibrationCommand());
