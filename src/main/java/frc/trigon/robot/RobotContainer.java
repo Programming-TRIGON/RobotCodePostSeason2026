@@ -94,7 +94,9 @@ public class RobotContainer {
         OperatorConstants.RESET_HEADING_TRIGGER.onTrue(CommandConstants.RESET_HEADING_COMMAND);
         // While shooting, the lock is handled inside the shooting commands so that pressing Y doesn't interrupt the shot.
         OperatorConstants.LOCK_SWERVE_TRIGGER
-                .and(OperatorConstants.IS_ANY_SHOOTING_TRIGGER_ACTIVE.negate())
+                .and(OperatorConstants.SHOOTING_TRIGGER.negate())
+                .and(OperatorConstants.FIXED_DELIVERY_TRIGGER.negate())
+                .and(OperatorConstants.FIXED_SHOOTING_AT_HUB_TRIGGER.negate())
                 .and(OperatorConstants.PREPARE_FOR_FIXED_SHOOTING_TRIGGER.negate())
                 .and(OperatorConstants.TRENCH_ASSIST_TRIGGER.negate())
                 .whileTrue(SwerveCommands.getLockSwerveCommand());
