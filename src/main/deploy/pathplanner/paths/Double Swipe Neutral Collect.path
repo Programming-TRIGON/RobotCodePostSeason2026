@@ -95,7 +95,7 @@
   "rotationTargets": [
     {
       "waypointRelativePos": 0.5,
-      "rotationDegrees": -98.58115804749687
+      "rotationDegrees": -113.01917672295801
     },
     {
       "waypointRelativePos": 2.0,
@@ -132,7 +132,7 @@
   "folder": "Double Swipe Paths",
   "idealStartingState": {
     "velocity": 4.0,
-    "rotation": -103.24051991518724
+    "rotation": -106.991
   },
   "useDefaultConstraints": true
 }

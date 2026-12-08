@@ -73,7 +73,7 @@ public class IntakeConstants {
             INTAKE_MASS_KILOGRAMS = 3.2;
     static final Rotation2d
             MINIMUM_ANGLE = Rotation2d.fromDegrees(-16),
-            MAXIMUM_ANGLE = Rotation2d.fromDegrees(87);
+            MAXIMUM_ANGLE = Rotation2d.fromDegrees(110);
     private static final boolean SHOULD_ARM_SIMULATE_GRAVITY = true;
     private static final double INTAKE_MOTOR_MOMENT_OF_INERTIA = 0.003;
     static final SingleJointedArmSimulation INTAKE_ANGLE_SIMULATION = new SingleJointedArmSimulation(
@@ -119,7 +119,7 @@ public class IntakeConstants {
     static final Rotation2d ANGLE_TOLERANCE = Rotation2d.fromDegrees(3);
     static final double INTAKE_ASSIST_CURRENT_THRESHOLD = 18;
     static final Rotation2d
-            MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(100),
+            MINIMUM_ANGLE_FOR_HOPPER_START_CLOSING = Rotation2d.fromDegrees(90),
             MINIMUM_ANGLE_FOR_HOPPER_TO_AGITATE = Rotation2d.fromDegrees(32);//TODO: Find angle
     static final BooleanEvent IS_STUCK = new BooleanEvent(
             CommandScheduler.getInstance().getActiveButtonLoop(),
@@ -271,9 +271,9 @@ public class IntakeConstants {
     public enum IntakeState {
         REST(0, MAXIMUM_ANGLE, 1),
         OPEN(0, MINIMUM_ANGLE, 1.2),
-        CLOSE(0, MAXIMUM_ANGLE, 1),
+        CLOSE(0, Rotation2d.fromDegrees(110), 1),
         POWERED_OPEN(7, MINIMUM_ANGLE, 1),
-        POWERED_CLOSE(4, MAXIMUM_ANGLE, 0.7),
+        POWERED_CLOSE(4, Rotation2d.fromDegrees(110), 0.7),
         REVERSE_POWERED_OPEN(-3, MINIMUM_ANGLE, 1),
         ASSIST_OPEN(-2, MINIMUM_ANGLE, 1),
         AUTONOMOUS_INTAKE(5, MINIMUM_ANGLE, 1.4);

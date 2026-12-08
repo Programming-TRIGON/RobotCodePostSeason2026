@@ -3,12 +3,12 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.8837945791726103,
+        "x": 4.323708987161198,
         "y": 7.392582025677603
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.739378618119876,
+        "x": 5.179293026108463,
         "y": 7.396284997526767
       },
       "isLocked": false,
@@ -50,8 +50,12 @@
       "rotationDegrees": 0.0
     },
     {
-      "waypointRelativePos": 1.142201206140351,
-      "rotationDegrees": -0.0
+      "waypointRelativePos": 1.0703624733475468,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.4157782515991504,
+      "rotationDegrees": -100.90275799553221
     }
   ],
   "constraintZones": [],
@@ -67,7 +71,7 @@
   },
   "goalEndState": {
     "velocity": 4.0,
-    "rotation": -103.24051991518724
+    "rotation": -106.991
   },
   "reversed": false,
   "folder": "Double Swipe Paths",
