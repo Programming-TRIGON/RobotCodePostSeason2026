@@ -660,18 +660,18 @@ public class ShootingCommands {
     }
 
     public enum FixedShootingPosition { // TODO: Get all values from shooting calculations IRL
-        IN_FRONT_OF_TOWER(Rotation2d.fromDegrees(20), 7.7, Rotation2d.fromDegrees(6.6), new Translation2d(14.8, 4.35), 1.05),
-        BETWEEN_TOWER_AND_HUB(Rotation2d.fromDegrees(20), 6.68, Rotation2d.fromDegrees(0), new Translation2d(14, 4), 1.05),
-        RIGHT_TRENCH(Rotation2d.fromDegrees(20), 7.85, Rotation2d.fromDegrees(78), new Translation2d(12.6, 7.4), 1.13),
-        LEFT_TRENCH(Rotation2d.fromDegrees(20), 7.85, Rotation2d.fromDegrees(-78), new Translation2d(12.6, 0), 1.13),
-        RIGHT_OF_TOWER(Rotation2d.fromDegrees(30), 8.1, Rotation2d.fromDegrees(23), new Translation2d(15.5, 5.5), 1.16),
-        LEFT_OF_TOWER(Rotation2d.fromDegrees(30), 8.1, Rotation2d.fromDegrees(-23), new Translation2d(15.5, 3), 1.16),
-        BACK_RIGHT(Rotation2d.fromDegrees(40), 8.7, Rotation2d.fromDegrees(41), new Translation2d(15.7, 7.4), 1.2),
-        BACK_LEFT(Rotation2d.fromDegrees(40), 8.7, Rotation2d.fromDegrees(-41), new Translation2d(15.7, 0), 1.2),
-        AUTONOMOUS_DOUBLE_SWIPE_LEFT(Rotation2d.fromDegrees(24), 7.8, Rotation2d.fromDegrees(-59), new Translation2d(13.59, 1.198), 1.1),
-        AUTONOMOUS_DOUBLE_SWIPE_RIGHT(Rotation2d.fromDegrees(24), 7.8, Rotation2d.fromDegrees(59), new Translation2d(13.59, 6.88), 1.1),
-        AUTONOMOUS_BASIC_LEFT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(180), new Translation2d(14.3, 4), 1.05),
-        AUTONOMOUS_BASIC_RIGHT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(180), new Translation2d(14.3, 4), 1.05);
+        IN_FRONT_OF_TOWER(Rotation2d.fromDegrees(20), 6.67, Rotation2d.fromDegrees(-176), new Translation2d(2.422, 3.948), 1.05),
+        BETWEEN_TOWER_AND_HUB(Rotation2d.fromDegrees(20.4), 7.6, Rotation2d.fromDegrees(-177), new Translation2d(1.77, 3.91), 1.05),
+        RIGHT_TRENCH(Rotation2d.fromDegrees(20), 7.8, Rotation2d.fromDegrees(-102), new Translation2d(3.939, 0.776326), 1.11),
+        LEFT_TRENCH(Rotation2d.fromDegrees(20), 7.8, Rotation2d.fromDegrees(102), new Translation2d(3.939, 7.293), 1.13),
+        RIGHT_OF_TOWER(Rotation2d.fromDegrees(32.5), 8.35, Rotation2d.fromDegrees(-159), new Translation2d(0.716, 2.531), 1.175),
+        LEFT_OF_TOWER(Rotation2d.fromDegrees(32.5), 8.35, Rotation2d.fromDegrees(168.8), new Translation2d(0.716, 4.827), 1.175),
+        BACK_RIGHT(Rotation2d.fromDegrees(40), 8.7, Rotation2d.fromDegrees(-137.66), new Translation2d(0.719, 0.432), 1.2),
+        BACK_LEFT(Rotation2d.fromDegrees(40), 8.7, Rotation2d.fromDegrees(141.25), new Translation2d(0.719, 7.2), 1.2),
+        AUTONOMOUS_DOUBLE_SWIPE_LEFT(Rotation2d.fromDegrees(24.22), 7.79, Rotation2d.fromDegrees(120.9), new Translation2d(2.952, 6.882), 1.1),
+        AUTONOMOUS_DOUBLE_SWIPE_RIGHT(Rotation2d.fromDegrees(24.22), 7.79, Rotation2d.fromDegrees(-120.7), new Translation2d(2.955, 1.19), 1.1),
+        AUTONOMOUS_BASIC_LEFT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(-179.91), new Translation2d(2.414, 4.01), 1.05),
+        AUTONOMOUS_BASIC_RIGHT(Rotation2d.fromDegrees(20), 6.74, Rotation2d.fromDegrees(179.91), new Translation2d(2.411, 4.059), 1.05);
 
         private final Rotation2d targetPitch;
         private final double targetShootingVelocityMetersPerSecond;
